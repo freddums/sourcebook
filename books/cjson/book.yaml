@@ -1,0 +1,29 @@
+# Small worked example.
+title: How cJSON Works
+subtitle: A small C library, read function by function
+context: cJSON, a small JSON parser and printer in C by Dave Gamble and contributors
+colophon: cJSON is copyright Dave Gamble and cJSON contributors, MIT licence.
+cover:
+  tagline: A JSON parser in one C file, read as a book
+  footer: CJSON · DAVE GAMBLE AND CONTRIBUTORS · MIT LICENCE
+source:
+  path: build/cjson/src
+  url: https://github.com/DaveGamble/cJSON
+  exclude:
+  - test.c
+plan:
+  sections_per_chapter: 3
+  max_per_class: 3
+chapters:
+- key: parsing
+  title: 'Reading: From Text to Tree'
+  covers: turns JSON text into a tree of items
+  brief: turns JSON text into a tree of items
+- key: printing
+  title: 'Writing: From Tree to Text'
+  covers: turns a tree of items into JSON text, managing the output buffer
+  brief: turns a tree of items into JSON text, managing the output buffer
+- key: tree
+  title: 'The Tree: Building and Editing Items'
+  covers: creates, links, finds, copies, compares and deletes items
+  brief: creates, links, finds, copies, compares and deletes items

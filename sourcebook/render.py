@@ -9,6 +9,7 @@ import sys
 import tempfile
 import textwrap
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from . import assets
@@ -115,6 +116,13 @@ def pandoc(args: list[str], text: str | None = None) -> str:
     return r.stdout
 
 
+@lru_cache
+def _no_highlight() -> str:
+    """pandoc 3.8 renamed the flag."""
+    v = subprocess.run(["pandoc", "--version"], capture_output=True, text=True).stdout.split()[1]
+    return "--syntax-highlighting=none" if tuple(map(int, v.split(".")[:2])) >= (3, 8) else "--no-highlight"
+
+
 def _meta(cfg: dict) -> dict:
     meta = {"title": esc(cfg["title"]), "author": esc(cfg.get("author", "")),
             "lang": cfg.get("lang", "en"), "date": date.today().isoformat()}
@@ -138,7 +146,7 @@ def epub(book, theme: str = "light") -> Path:
         pandoc(["-f", PANDOC_FROM, "-t", "epub3", "-o", str(tmp / "book.epub"),
                 "--metadata-file", str(tmp / "meta.json"), "--css", str(tmp / "book.css"),
                 "--epub-cover-image", str(tmp / "cover.svg"), "--toc", "--toc-depth=1",
-                "--syntax-highlighting=none", str(tmp / "book.md")])
+                _no_highlight(), str(tmp / "book.md")])
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(tmp / "book.epub", out)
     return out
@@ -181,7 +189,7 @@ def _toc(chapters: list[dict]) -> str:
 
 
 def _article(chapter: dict, units: dict) -> str:
-    frag = pandoc(["-f", PANDOC_FROM, "-t", "html5", "--syntax-highlighting=none", "--wrap=none"],
+    frag = pandoc(["-f", PANDOC_FROM, "-t", "html5", _no_highlight(), "--wrap=none"],
                   to_markdown(chapter, units, captions=True))
     frag = _CODEBLOCK.sub(lambda m: f'<figure class="code"><figcaption>{m[1]}</figcaption>{m[2]}</figure>', frag)
     return f'<article class="chapter">\n{frag}</article>'

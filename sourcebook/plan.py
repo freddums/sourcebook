@@ -74,6 +74,8 @@ def make_plan(book: Book, force: bool = False) -> dict:
                 alts.append({"unit": uid, "why": why})
         out["sections"] = secs
         out["alternates"] = alts
+        if not ch.get("pins") and len(secs) < p.get("min_sections", 1):
+            continue  # too little code to carry a chapter
         if ch.get("deep_dive"):
             out["deep_dive"] = ch["deep_dive"]
         chapters.append(out)

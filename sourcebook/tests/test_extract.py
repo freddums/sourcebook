@@ -138,21 +138,6 @@ def test_resolve_longest_overload():
     assert resolve(us, "F").id == "a::F#2"
 
 
-def test_real_shogo():
-    b = Book("shogo")
-    if not b.src.exists():
-        pytest.skip("no shogosrc")
-    us = extract(b)
-    assert len(us) > 3000
-    lines_cache = {}
-    for u in list(us.values())[::400]:
-        if u.file not in lines_cache:
-            t = (b.src / u.file).read_bytes().decode("cp1252", "replace").replace("\r\n", "\n").replace("\r", "\n")
-            lines_cache[u.file] = t.split("\n")
-        assert u.source == "\n".join(lines_cache[u.file][u.start - 1:u.end])
-    assert resolve(us, "PolyGrid::Setup").file.endswith("PolyGrid.cpp")
-
-
 def test_exclude_globs_and_no_files(tmp_path):
     b = stub(tmp_path, {"a.cpp": b"void keep()\n{\n}\n", "tests/deep/t.cpp": b"void drop()\n{\n}\n"})
     b.cfg["source"]["exclude"] = ["tests/*"]

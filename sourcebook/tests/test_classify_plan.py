@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from sourcebook import classify as C
-from sourcebook.classify import classify, evaluate, keyword_label, questions
+from sourcebook.classify import classify, evaluate, questions
 from sourcebook.model import Unit, read_jsonl, write_jsonl
 from sourcebook.plan import make_plan
 
@@ -105,9 +105,7 @@ def test_partial_failure_counted_not_written(tmp_path, monkeypatch):
     assert r["sent"] == 9 and [f[0] for f in r["failed"]] == ["a.cpp::F3"]
 
 
-def test_keyword_and_evaluate(tmp_path):
-    assert keyword_label("Main") == "ai"  # substring rule, as the old parser
-    assert keyword_label("zzz") == "misc"
+def test_evaluate(tmp_path):
     us = [U("CWeapon::Fire"), U("Think")]
     b = make_book(tmp_path, us)
     write_jsonl(b.labels_path, [row("a.cpp::CWeapon::Fire", "weapons"), row("a.cpp::Think", "weapons", 0.7),
@@ -116,8 +114,6 @@ def test_keyword_and_evaluate(tmp_path):
     r = evaluate(b)
     assert r["n"] == 2 and r["right"] == 1 and r["wrong"] == [("Think", ["ai", "player"], "weapons", 0.7)]
     assert evaluate(b, model="other") == {"n": 1, "right": 1, "wrong": []}
-    k = evaluate(b, model="keyword")
-    assert k["n"] == 2
 
 
 def test_plan_pins_only(tmp_path):
@@ -162,8 +158,16 @@ def test_plan_unresolved_collected(tmp_path):
     assert not b.plan_path.exists()
 
 
-def test_repo_plan_pins_resolve():
-    """The committed plan names each non-synthesis chapter's functions."""
-    from sourcebook.model import Book
-    for c in Book("shogo").plan()["chapters"]:
-        assert c.get("synthesis") or all("::" in s["unit"] for s in c["sections"])
+def test_subsystem_question_comes_from_chapters():
+    q = questions({"classify": {"questions": {}}, "chapters": [
+        {"key": "io", "covers": "reads files"}, {"key": "end", "synthesis": True}]})
+    assert list(q["subsystem"]["criteria"]) == ["io", "None of these"]
+    assert q["subsystem"]["criteria"]["io"] == "reads files"
+
+
+def test_thin_unpinned_chapter_is_left_out(tmp_path):
+    cfg = dict(CFG, plan={**CFG["plan"], "min_sections": 2},
+               chapters=[{"key": "ai", "title": "", "brief": ""}, CFG["chapters"][0]])
+    b = make_book(tmp_path, [U("CWeapon::Fire"), U("Think")], cfg)
+    write_jsonl(b.labels_path, [row("a.cpp::Think", "ai")])
+    assert [c["key"] for c in make_plan(b)["chapters"]] == ["weapons"]

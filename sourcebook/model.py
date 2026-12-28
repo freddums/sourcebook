@@ -1,5 +1,6 @@
 """Shared contract: records, draft format, paths, book config. No model calls here."""
 import json
+import os
 from dataclasses import asdict, dataclass, field
 from fnmatch import fnmatch
 from pathlib import Path
@@ -7,6 +8,28 @@ from pathlib import Path
 import yaml
 
 PKG = Path(__file__).resolve().parent
+ROOT = Path(os.environ.get("SOURCEBOOK_HOME") or PKG.parent).expanduser().resolve()  # holds books/ and build/
+
+
+def settings(book_cfg: dict) -> dict:
+    """book.yaml over defaults.yaml. Sections merge key by key; deeper values are replaced whole."""
+    out = yaml.safe_load((PKG / "defaults.yaml").read_text())
+    for k, v in book_cfg.items():
+        out[k] = {**out[k], **v} if isinstance(out.get(k), dict) and isinstance(v, dict) else v
+    return out
+
+
+def source_files(src: Path, extensions, exclude=(), exclude_dirs=()) -> list[Path]:
+    """Matching files under src, sorted. Symlinks are skipped: a cloned repo could point one at a private file."""
+    exts, dirs = {e.lower() for e in extensions}, {d.lower() for d in exclude_dirs}
+    out = []
+    for p in src.rglob("*"):
+        rel = p.relative_to(src)
+        if (p.suffix.lower() in exts and p.is_file() and p.resolve() == src.resolve() / rel
+                and not dirs & {part.lower() for part in rel.parts[:-1]}
+                and not any(fnmatch(rel.as_posix(), g) for g in exclude)):
+            out.append(p)
+    return sorted(out)
 
 
 @dataclass
@@ -50,10 +73,12 @@ class Book:
 
     def __init__(self, key: str, build: Path | None = None):
         self.key = key
-        self.dir = PKG / "books" / key
-        self.cfg = yaml.safe_load((self.dir / "book.yaml").read_text())
-        self.src = PKG / Path(self.cfg["source"]["path"]).expanduser()  # relative = inside this package
-        self.build = build or PKG / "build" / key
+        self.dir = ROOT / "books" / key
+        if not (self.dir / "book.yaml").exists():
+            raise ValueError(f"no book {key!r}; have: {', '.join(book_keys()) or 'none'}")
+        self.cfg = settings(yaml.safe_load((self.dir / "book.yaml").read_text()))
+        self.src = ROOT / Path(self.cfg["source"]["path"]).expanduser()  # relative = inside this repo
+        self.build = build or ROOT / "build" / key
         self.units_path = self.build / "units.jsonl"
         self.labels_path = self.build / "labels.jsonl"
         self.plan_path = self.dir / "plan.yaml"
@@ -78,11 +103,12 @@ class Book:
         return [{**found[k], "order": i} for i, k in enumerate(keys, 1)]
 
     def files(self) -> list[Path]:
-        """Source files: configured extensions, minus source.exclude globs (relative paths; `*` crosses folders)."""
         s = self.cfg["source"]
-        exts, skip = {e.lower() for e in s["extensions"]}, s.get("exclude", [])
-        return sorted(p for p in self.src.rglob("*") if p.is_file() and p.suffix.lower() in exts
-                      and not any(fnmatch(p.relative_to(self.src).as_posix(), g) for g in skip))
+        return source_files(self.src, s["extensions"], s.get("exclude", ()), s.get("exclude_dirs", ()))
+
+
+def book_keys() -> list[str]:
+    return sorted(p.parent.name for p in (ROOT / "books").glob("*/book.yaml"))
 
 
 def read_jsonl(path: Path) -> list[dict]:

@@ -1,0 +1,69 @@
+chapters:
+- key: line-helpers
+  title: The Small Tools for Reading a Line
+  brief: Introduces the small string utilities that the parser relies on, so the main parsing loop is
+    easier to follow.
+  sections:
+  - heading: Skipping leading whitespace
+    unit: ini.c::ini_lskip
+    why: 'auto: teach 1.4, trivial, 1.00'
+  - heading: Stripping trailing whitespace
+    unit: ini.c::ini_rstrip
+    why: 'auto: teach 1.5, logic, 1.00'
+  - heading: Finding delimiters or comments
+    unit: ini.c::ini_find_chars_or_comment
+    why: 'auto: teach 2.2, logic, 1.00'
+  - heading: Safe bounded string copying
+    unit: ini.c::ini_strncpy0
+    why: 'auto: teach 0.9, trivial, 1.00'
+  alternates: []
+- key: parse-engine
+  title: Inside the Parsing Loop
+  brief: Follows the parser from the public entry points down into the main line-by-line routine, showing
+    how input becomes handler callbacks.
+  sections:
+  - heading: Parsing a file by name
+    unit: ini.c::ini_parse
+    why: 'auto: teach 1.5, trivial, 1.00'
+  - heading: Parsing a string buffer
+    unit: ini.c::ini_parse_string_length
+    why: 'auto: teach 1.4, trivial, 1.00'
+  - heading: Reading lines from a string
+    unit: ini.c::ini_reader_string
+    why: 'auto: teach 2.4, state, 0.93'
+  - heading: The line-by-line parsing loop
+    unit: ini.c::ini_parse_stream
+    why: 'auto: teach 3.6, state, 1.00'
+  alternates: []
+- key: cpp-reader
+  title: The C++ INIReader Wrapper
+  brief: Shows how the C++ class builds on the C parser to offer convenient lookup of parsed values by
+    section and name.
+  sections:
+  - heading: Storing parsed values as keys
+    unit: cpp/INIReader.cpp::INIReader::ValueHandler
+    why: 'auto: teach 2.5, messages, 1.00'
+  - heading: Looking up string values
+    unit: cpp/INIReader.cpp::INIReader::Get
+    why: 'auto: teach 2.5, state, 1.00'
+  alternates:
+  - unit: cpp/INIReader.cpp::INIReader::Keys
+    why: 'auto: teach 2.0, state, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::Sections
+    why: 'auto: teach 1.9, state, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::MakeKey
+    why: 'auto: teach 1.9, trivial, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::HasSection
+    why: 'auto: teach 1.8, state, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::ParseErrorMessage
+    why: 'auto: teach 1.7, trivial, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::GetInteger64
+    why: 'auto: teach 1.6, state, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::GetUnsigned
+    why: 'auto: teach 1.6, state, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::GetInteger
+    why: 'auto: teach 1.6, state, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::GetUnsigned64
+    why: 'auto: teach 1.5, state, 1.00'
+  - unit: cpp/INIReader.cpp::INIReader::GetReal
+    why: 'auto: teach 1.3, state, 1.00'

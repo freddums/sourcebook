@@ -1,0 +1,37 @@
+# Edit freely. Defaults: sourcebook/defaults.yaml. After changing chapters: classify, then plan --force.
+title: How inih Works
+context: inih, a small SAX-style INI file parser in C with a C++ wrapper class
+author: Fred McCoy
+source:
+  path: build/inih/src
+  url: https://github.com/benhoyt/inih
+  commit: 523093ea012a3591550a676f9d811557a1243ee0
+  exclude: []
+chapters:
+- key: line-helpers
+  title: The Small Tools for Reading a Line
+  covers: 'Low-level string helpers: stripping trailing whitespace, skipping leading whitespace, finding
+    a delimiter or inline comment character, and copying into a bounded buffer with NUL termination.'
+  brief: Introduces the small string utilities that the parser relies on, so the main parsing loop is
+    easier to follow.
+- key: parse-engine
+  title: Inside the Parsing Loop
+  covers: 'The core parser and its entry points: the main stream-parsing routine that processes lines,
+    sections, names, values and errors and calls the handler; the string reader used as a line source;
+    and the wrappers that parse from a filename, a FILE*, or a string.'
+  brief: Follows the parser from the public entry points down into the main line-by-line routine, showing
+    how input becomes handler callbacks.
+- key: cpp-reader
+  title: The C++ INIReader Wrapper
+  covers: 'The INIReader class: constructors, parse error reporting, the value handler callback that stores
+    entries, key construction, and the typed getters and lookups for strings, integers, reals, booleans,
+    sections and keys.'
+  brief: Shows how the C++ class builds on the C parser to offer convenient lookup of parsed values by
+    section and name.
+subtitle: A walkthrough of a small SAX-style INI file parser in C and its C++ reader
+colophon: Generated from the source code of inih, a small SAX-style INI file parser in C with a C++ wrapper
+  class (https://github.com/benhoyt/inih, commit 523093ea012a). Code excerpts remain under that project's
+  own licence.
+cover:
+  tagline: Read an INI parser one function at a time.
+  footer: github.com/benhoyt/inih

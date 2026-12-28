@@ -7,34 +7,21 @@ from .clients import cost as _cost
 from .clients import decide
 from .model import Book, Unit, read_jsonl
 
-# Baseline from the old parser. First keyword hit wins; no hit = "misc".
-SUBSYSTEM_MAP = {
-    "gameloop":   ["GameClient", "GameServer", "CGameClientShell", "CGameServerShell", "Update"],
-    "ai":         ["AI", "Brain", "State", "Enemy", "Patrol", "CAI"],
-    "weapons":    ["Weapon", "Gun", "Ammo", "Fire", "Projectile", "CWeapon"],
-    "player":     ["Player", "CPlayer", "PlayerObj", "Movement", "Jump"],
-    "physics":    ["Physics", "Velocity", "Collision", "Rigid", "Force"],
-    "rendering":  ["Render", "Draw", "Sprite", "Model", "Skin", "CSurface"],
-    "bsp":        ["BSP", "World", "Poly", "Sector", "Portal", "Leaf"],
-    "entities":   ["Object", "Entity", "Spawn", "CBase", "WorldModel"],
-    "networking": ["Net", "Msg", "Message", "GameSpy", "Packet", "Server"],
-    "ui":         ["HUD", "Menu", "Interface", "Screen", "Font", "Display"],
-    "audio":      ["Sound", "Audio", "Music", "SFX"],
-    "mca":        ["MCA", "Mecha", "Vehicle", "Walker"],
-}
-
-
-def keyword_label(name: str) -> str:
-    for sub, kws in SUBSYSTEM_MAP.items():
-        if any(k.lower() in name.lower() for k in kws):
-            return sub
-    return "misc"
+def subsystem_question(chapters: list[dict]) -> dict:
+    """One option per chapter."""
+    return {"type": "choice",
+            "instructions": "Which part of the program does this function belong to? Judge by what the code does, "
+                            "not by words in its name.",
+            "criteria": {**{c["key"]: c["covers"] for c in chapters if not c.get("synthesis")},
+                         "None of these": "utility, container, platform glue, or no option fits"}}
 
 
 def questions(cfg: dict) -> dict:
     """Question dicts as the API wants them."""
-    out = {}
-    for key, q in cfg["classify"]["questions"].items():
+    out, asked = {}, cfg["classify"]["questions"]
+    if "subsystem" not in asked:
+        asked = {"subsystem": subsystem_question(cfg["chapters"]), **asked}
+    for key, q in asked.items():
         p = {"type": q["type"], "instructions": q["instructions"]}
         if q["type"] == "choice":
             p["criteria"] = {o: (d or o) for o, d in q["criteria"].items()}
@@ -113,30 +100,22 @@ def classify(book: Book, model: str | None = None, mock: bool = False, only=None
 
 
 def evaluate(book: Book, model: str | None = None) -> dict:
-    """Subsystem label vs labels_check.json (hand-labeled random sample; several answers may be acceptable).
-
-    Chapter pins are not used: they were picked from the keyword parser's output, so they favor it.
-    model="keyword" = that parser's rule. -> {n, right, wrong: [(unit, accepted, label, confidence)]}."""
+    """Subsystem label vs labels_check.json (hand-labeled sample; several answers may be acceptable).
+    -> {n, right, wrong: [(unit, accepted, label, confidence)]}."""
     model = model or book.cfg["models"]["decision"]
     units = book.units()
     path = book.dir / "labels_check.json"
     if not path.exists():
         raise ValueError(f"{path} not found: hand-label a sample as {{unit id: [accepted subsystems]}}")
-    check = json.loads((book.dir / "labels_check.json").read_text())
     rows = {r["unit"]: r for r in read_jsonl(book.labels_path) if r.get("model") == model}
     n, right, wrong = 0, 0, []
-    for uid, accepted in check.items():
-        u = units.get(uid)
-        if u is None or (model != "keyword" and uid not in rows):
+    for uid, accepted in json.loads(path.read_text()).items():
+        if uid not in units or uid not in rows:
             continue
-        if model == "keyword":
-            label, conf = keyword_label(u.cls or u.name).replace("misc", "None of these"), None
-        else:
-            a = rows[uid]["answers"]["subsystem"]
-            label, conf = a["choice"], a["confidence"]
+        a = rows[uid]["answers"]["subsystem"]
         n += 1
-        if label in accepted:
+        if a["choice"] in accepted:
             right += 1
         else:
-            wrong.append((u.name, accepted, label, conf))
+            wrong.append((units[uid].name, accepted, a["choice"], a["confidence"]))
     return {"n": n, "right": right, "wrong": wrong}

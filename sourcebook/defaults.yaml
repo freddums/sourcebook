@@ -1,0 +1,52 @@
+# Used by every book. A book.yaml overrides any key below, one level under each section.
+lang: en
+
+source:
+  extensions: [.c, .h, .cc, .cpp, .cxx, .hh, .hpp, .hxx, .inl]
+  encoding: utf-8
+  exclude: []
+  # Folders skipped anywhere in the tree.
+  exclude_dirs: [.git, test, tests, testing, unittests, fuzz, fuzzing, examples, example, demo, demos, samples,
+                 benchmark, benchmarks, bench, docs, doc, build, third_party, thirdparty, third-party, 3rdparty,
+                 vendor, vendored, external, extern, deps, node_modules, contrib]
+
+models:                                # all three run on one DeepInfra key
+  decision: nemotron-3.5-decision      # labels functions; or mammoth-1 (needs BASETEN_API_KEY)
+  gate: nemotron-3.5-decision          # fact check; threshold calibrated on this model
+  writer: anthropic/claude-sonnet-5-5
+  writer_url: https://api.deepinfra.com/v1/openai/chat/completions   # any OpenAI-compatible endpoint
+  writer_key: DEEPINFRA_API_KEY        # name of the .env entry
+  concurrency: 6
+
+classify:
+  version: 1
+  min_loc: 6
+  max_code_chars: 6000
+  questions:                           # plus "subsystem", built from each chapter's `covers`
+    role:
+      type: choice
+      instructions: "What kind of function is this?"
+      criteria:
+        logic: "makes decisions or computes something particular to this program"
+        messages: "receives or dispatches events, messages or callbacks"
+        setup: "constructs, initializes or tears down"
+        state: "saves, loads, reads or writes stored properties"
+        interface: "window, menu, dialog or command-line plumbing"
+        trivial: "accessor, wrapper or boilerplate"
+    teach:
+      type: score
+      instructions: "How much would explaining this function teach a programmer about how the program works?"
+      criteria: ["nothing", "a little", "a fair amount", "a lot", "central to understanding the program"]
+
+plan:
+  sections_per_chapter: 4
+  min_sections: 2                      # an unpinned chapter with fewer is left out of the plan
+  min_confidence: 0.5
+  max_per_class: 2
+  alternates: 10                       # shortlist beyond the picks; the model chooses from both
+
+write:
+  version: 1
+  max_tokens: 6000                     # includes reasoning tokens
+  max_snippet_lines: 3
+  support_threshold: 0.5

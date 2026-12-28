@@ -7,12 +7,18 @@ dependencies = ["httpx>=0.29", "pyyaml>=6.0", "python-dotenv>=1.2", "tree-sitter
 [project.optional-dependencies]
 dev = ["pytest>=9.2"]
 
+[project.scripts]
+sourcebook = "sourcebook.cli:main"
+
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["sourcebook"]
+
+[tool.setuptools.package-data]
+sourcebook = ["defaults.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["sourcebook/tests"]

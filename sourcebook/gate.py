@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import clients
-from .model import Book, Unit
+from .model import Book, Unit, source_files
 
 IDENT = re.compile(r"[A-Za-z_]\w{2,}")
 SPAN = re.compile(r"`([^`\n]+)`")
@@ -23,16 +23,15 @@ ALLOWED = {
 @lru_cache(maxsize=None)
 def _scan(src: str, exts: tuple, encoding: str) -> frozenset:
     found = set()
-    for p in Path(src).rglob("*"):
-        if p.is_file() and p.suffix.lower() in exts:
-            found.update(IDENT.findall(p.read_text(encoding=encoding, errors="replace")))
+    for p in source_files(Path(src), exts):
+        found.update(IDENT.findall(p.read_text(encoding=encoding, errors="replace")))
     return frozenset(found)
 
 
 def symbols(book: Book) -> set[str]:
-    """Identifiers in every source file, plus a few keywords prose may use."""
+    """Identifiers in every source file, excluded folders included, plus a few keywords prose may use."""
     s = book.cfg["source"]
-    return set(_scan(str(book.src), tuple(e.lower() for e in s["extensions"]), s["encoding"])) | ALLOWED
+    return set(_scan(str(book.src), tuple(s["extensions"]), s["encoding"])) | ALLOWED
 
 
 def known(ident: str, syms: set[str]) -> bool:

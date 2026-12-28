@@ -1,4 +1,4 @@
-# Book config. Function pins come from the original CHAPTER_CONFIGS.
+# How Shogo Works. Hand-pinned functions. The game source is not included.
 title: How Shogo Works
 subtitle: "A Deep Dive into the Source Code of Shogo: Mobile Armor Division"
 author: Fred McCoy
@@ -20,17 +20,9 @@ source:
   encoding: cp1252
 
 models:
-  decision: mammoth-1                  # clients.py key; 37/40 on labels_check.json (nemotron 35, keywords 15)
-  gate: nemotron-3.5-decision          # support check; threshold calibrated on this model
-  writer: anthropic/claude-sonnet-5-5
-  writer_url: https://api.deepinfra.com/v1/openai/chat/completions   # any OpenAI-compatible endpoint
-  writer_key: DEEPINFRA_API_KEY        # name of the .env entry
-  concurrency: 6
+  decision: mammoth-1                  # 37/40 on labels_check.json; nemotron 35, keyword rule 15
 
 classify:
-  version: 1
-  min_loc: 6
-  max_code_chars: 6000
   questions:
     subsystem:
       type: choice
@@ -69,15 +61,6 @@ classify:
 
 plan:
   sections_per_chapter: 5
-  min_confidence: 0.5
-  max_per_class: 2
-  alternates: 5
-
-write:
-  version: 1
-  max_tokens: 6000                     # includes reasoning tokens
-  max_snippet_lines: 3
-  support_threshold: 0.5
 
 chapters:
   - key: entities

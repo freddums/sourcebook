@@ -63,13 +63,31 @@ It can't wander off topic or invent a new category, because it never writes a se
 | What should the chapters be? | Judgment and wording | Generative LLM |
 | Explain this function to a person | Good prose | Generative LLM |
 
-What that buys you:
+### The real benefit: a score that holds still
 
-- **Scores you can act on.** Low-confidence labels stay out of the plan, and paragraphs under the cutoff get rewritten or
-  cut. The score is a ranking signal, not a guaranteed probability.
-- **It's fast and cheap enough to ask about everything.** Labeling costs a fraction of a cent per function. Writing costs
-  about $0.04 per section. So it looks at every function of six lines or more, and only pays for prose on the ones that make the book.
-- **The writer doesn't grade its own work.** A separate model, with a narrower question, does the checking.
+Sourcebook makes decisions with a cutoff. Above the line, a function can go in the book. Below it, it can't. That only
+works if the score means the same thing each time you ask. If it moves, the same code gives you a different book on
+Tuesday, and you can't tune the cutoff because you're chasing noise.
+
+So I asked each model the same questions about the same 40 functions, ten times over:
+
+| | Typical swing in confidence | Functions that changed sides of a 0.7 cutoff | Cost per 1,000 functions |
+| --- | --- | --- | --- |
+| **Nemotron 3.5 Decision (the default)** | **0.01** | **4 of 40** | **$0.12** |
+| Qwen4-35B-A3B, a small LLM | 0.24 | 24 of 40 | $0.28 |
+| Same, with temperature set to 0 | 0.13 | 18 of 40 | $0.25 |
+| Claude Sonnet 5.5, a large LLM | 0.00 | 3 of 40 | $5.60 |
+
+The small LLM couldn't hold a line, even with its randomness turned down. The large one could, at nearly 50 times the price.
+The decision model was the only one that was both steady and cheap.
+
+Steady doesn't mean right. The decision model got two of the 40 wrong all ten times. What steadiness gives you is a mistake
+you can find, fix once and trust to stay fixed.
+
+It's also fast, at about 0.3 seconds per function, so it can look at every function of six lines or more and save the
+expensive prose for the ones that make the book. And the writer doesn't grade its own work: a separate model does the checking.
+
+### What it doesn't buy you
 
 So is it more accurate? **No.** I gave the same 40 Shogo functions, with the same questions, to two generative LLMs:
 
@@ -84,16 +102,8 @@ Ten runs per model, December 2026. The LLMs got a few more right. The decision m
 against the large LLM and by a little against the small one. For sorting functions, close is good enough: you see the plan
 and can fix it before paying for prose. If accuracy mattered more than speed here, a small LLM would be a fair choice.
 
-I also asked every model how confident it was, all ten times:
-
-| | Confidence when right | When wrong | Typical swing between runs |
-| --- | --- | --- | --- |
-| Nemotron 3.5 Decision | 0.90 | 0.64 | 0.01 |
-| Qwen4-35B-A3B | 0.77 | 0.55 | 0.24 |
-| Claude Sonnet 5.5 | 0.77 | 0.50 (one function) | 0.00 |
-
-All three were less sure when they were wrong, so useful confidence isn't unique to decision models. Against the small LLM,
-the decision model's advantage is steadiness: ask twice and you get nearly the same number.
+All three were less confident when they were wrong, so a useful score isn't unique to decision models. A cheap, repeatable
+one was, in this test.
 
 Two caveats. It's 40 functions from one codebase, so a gap of a few answers could be luck. And the reference answers came
 from Claude, not a human expert, which may favor the LLMs.

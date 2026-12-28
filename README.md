@@ -1,53 +1,145 @@
 # Sourcebook
 
-Turns a C or C++ codebase into a book that explains how it works, function by function. Give it a link or a folder;
-get an EPUB (light and dark), a one-file web page and linked Obsidian notes.
+**Point it at a C or C++ codebase. Get back a book that explains how the code works.**
 
-    sourcebook new https://github.com/benhoyt/inih     # designs the chapters, prints the outline and the price
-    sourcebook make inih                               # writes, fact-checks and renders the book
+You give Sourcebook a repo link or a folder. It plans the chapters, picks the functions worth explaining, writes about
+them and checks the writing against the code. You get an EPUB (light and dark), a single-file web page and linked
+Obsidian notes.
 
-Quoted code is copied from the source by line number, never retyped by a model. Every paragraph about a function is
-checked against that function before it is kept.
+    sourcebook new https://github.com/benhoyt/inih     # plans the book, shows the outline and what it will cost
+    sourcebook make inih                               # writes it, checks it, exports it
 
-## Setup
+Here's a piece of what came out for [inih](https://github.com/benhoyt/inih), a small INI parser:
 
-Needs Python 3.11+, git, [pandoc](https://pandoc.org/installing.html) 3+, and a [DeepInfra](https://deepinfra.com) API key.
+> ```c
+>     while (*s && isspace((unsigned char)(*s)))
+> ```
+>
+> Checking `*s` first means the loop halts at the terminating NUL, so a line made entirely of blanks yields a pointer to
+> the end of the string and never reads past it. The cast to `unsigned char` before calling the standard isspace matters
+> because plain `char` may be signed, and the C standard only defines the ctype functions for values that fit in
+> `unsigned char` (or EOF).
+
+## The problem
+
+Code tells you what it does, one function at a time. It doesn't tell you where to start, what matters, or what you can
+safely skip. API docs don't either: they list everything and rank nothing.
+
+You can paste files into a chatbot and ask. That works for one function. For a whole codebase, you hit three walls:
+
+1. **You have to know what to ask.** If you're new to the code, you don't.
+2. **It won't all fit, and most of it isn't worth reading.** Shogo, a 1998 game, has 3,778 functions in its source. The
+   book about it covers 66 sections.
+3. **It sounds right even when it's wrong.** A confident explanation of code that doesn't exist reads just like a good one.
+
+I hit that third one myself. Sourcebook started as a script for that one Shogo book, and the first version
+wrote four sections without ever seeing the source. Three of them were the model politely declining to answer, printed in
+the book as if they were chapters. Most of the design below exists so that can't happen quietly again.
+
+## What it's good for
+
+- **Getting into an unfamiliar codebase.** Read the main path in order before you open the editor.
+- **Understanding a library you depend on.** Know what it does with your input, not only how to call it.
+- **Studying well-known code.** LevelDB, an old game engine, that parser everyone uses. Read it on an e-reader, away from
+  your desk.
+- **Making sense of legacy code.** When the people who wrote it are gone, a guided tour beats a cold start.
+- **Teaching.** You choose the functions and the order, and it drafts the walkthrough for you to edit.
+
+**What it isn't for:** API reference, code review, finding bugs, or docs that must track every commit. It explains a
+selection of the code at one point in time.
+
+## Why a decision model, and not one LLM for everything?
+
+Because there are two different jobs here, and only one of them is writing.
+
+A **generative LLM** produces text. A **decision model** picks from answers you define and returns a score with each one.
+It can't wander off topic or invent a new category, because it never writes a sentence.
+
+| Job | What's needed | Who does it |
+| --- | --- | --- |
+| Which chapter does this function belong in? | One choice from a fixed list | Decision model |
+| How much would a reader learn from it? | A score to rank by | Decision model |
+| Does the code prove this paragraph wrong? | A score with a cutoff | Decision model |
+| What should the chapters be? | Judgment and wording | Generative LLM |
+| Explain this function to a person | Good prose | Generative LLM |
+
+What that buys you:
+
+- **Scores you can act on.** Low-confidence labels stay out of the plan, and paragraphs under the cutoff get rewritten or
+  cut. The score is a ranking signal, not a guaranteed probability.
+- **It's cheap enough to ask about everything.** Labeling costs about $0.0002 per function. Writing costs about $0.04 per
+  section. So it looks at every function of six lines or more, and only pays for prose on the ones that make the book.
+- **The writer doesn't grade its own work.** A separate model, with a narrower question, does the checking.
+
+Does it work? On small samples, so far:
+
+| Test | Result |
+| --- | --- |
+| Put 40 functions in the right chapter, keyword matching (the old way) | 15 of 40 |
+| Same 40, decision model (the default, Nemotron 3.5 Decision) | 35 of 40 |
+| Accurate paragraphs the fact check let through | 37 of 37 |
+| Paragraphs with one fact changed that it caught | 9 of 10 |
+
+Two caveats. The reference labels for those 40 functions came from an LLM, not a human expert. And I haven't run a
+generative LLM on the same labeling test, so the case for a decision model here is about cost, fixed answers and usable
+scores. It isn't a claim that it's more accurate.
+
+## Harder than it looked
+
+- **Models misquote code.** So the writer never types any. It returns line numbers, and Sourcebook copies those lines from
+  the source.
+- **Small errors spread.** One of my chapter briefs mentioned a "398-line class". That was wrong, and the writer repeated it
+  as fact. Briefs now describe scope only.
+- **A strict fact check rejects good writing.** Asking "is this consistent with the code?" threw out sound paragraphs for
+  mentioning a caller that wasn't shown. Asking "does the code prove this false?", with the callers included, fixed most
+  of it.
+- **Bad paragraphs need somewhere to go.** A failed section gets one rewrite. Whatever still fails is dropped and logged,
+  because a shorter section is better than a wrong one.
+
+## Get started
+
+You need Python 3.11+, git, [pandoc](https://pandoc.org/installing.html) 3+ and a [DeepInfra](https://deepinfra.com) API
+key. One key covers both kinds of model.
 
     git clone https://github.com/freddums/sourcebook && cd sourcebook
     python3 -m venv .venv && source .venv/bin/activate
     pip install -e .
     cp .env.example .env                               # then paste your key into .env
 
-## New book
+`new` takes a git link, a GitHub or GitLab link to a folder inside a repo, or a path on your machine. It stops at the
+outline, before the expensive part, so you can change the plan:
 
-`new` takes a git link, a GitHub or GitLab link to a folder inside a repo, or a path on your machine. It writes two files
-you can edit before paying for any prose:
+- `books/<name>/book.yaml`: the title, the chapters, the files to skip
+- `books/<name>/plan.yaml`: the functions in each chapter, plus runners-up you can swap in
 
-- `books/<name>/book.yaml`: title, chapters, folders to skip
-- `books/<name>/plan.yaml`: which functions each chapter explains, their headings, and runners-up to swap in
+Happy with it? Run `sourcebook make <name>`. Don't care? `new --make` goes straight through. If a run dies halfway, run the
+same command again. Finished work is kept, and you don't pay for it twice.
 
-`new --make` skips the pause and goes straight to a finished book. If a run stops halfway, run the same command again:
-finished work is kept and not paid for twice.
+Books land in `build/<name>/out/`. Add `--vault PATH` to `make` to put the notes in an Obsidian vault.
 
-Books land in `build/<name>/out/`. `make --vault PATH` also writes the notes into an Obsidian vault.
+## What it costs
 
-## Cost
+| Project | Size | Time | Cost |
+| --- | --- | --- | --- |
+| inih, finished book | 28 functions, 10 sections | under 2 minutes | under $0.50 |
+| LevelDB, outline only | 1,425 functions, 36 sections | 36 seconds | about $1.62 more to write it |
 
-Measured December 2026: about $0.04 per section, usually 4 sections per chapter, plus about $0.0002 per function for
-labeling. A 28-function library cost under $0.50 and took under two minutes. `new` asks before spending over $1 on labeling.
+Measured in December 2026 with the default models. `new` won't spend over $1 on labeling unless you pass `--yes`.
 
-## Know before you use it
+## Before you use it
 
-- **Your code leaves your machine.** Function source goes to the model providers set in `sourcebook/defaults.yaml`.
-- **Licences are yours to check.** Books quote the source, and the Obsidian notes contain whole functions. That is fine for
-  most open source with attribution, and not for proprietary code you plan to share.
-- **Read the intros and closings.** The fact check covers sections about a function; intros and closings get lighter checks.
-- C and C++ only. Other languages are refused.
-- `build/` is not in git. It holds your finished chapters: back it up.
+- **C and C++ only, for now.** It refuses anything else.
+- **Your code leaves your machine.** It goes to DeepInfra, and the default writer is an Anthropic model served through
+  them. Don't point this at proprietary code unless you're allowed to send it to both.
+- **Check the licence of whatever you feed it.** Books quote the source, and the Obsidian notes include whole functions.
+- **It can still be wrong.** The fact check covers sections about a function. Intros and closings get lighter checks, so
+  read those with more care.
+- **Back up `build/`.** Your finished books live there, and git ignores it.
 
-`sourcebook --help` lists the single steps. Design notes: `SPEC.md`. Tests: `pip install -e '.[dev]' && pytest`.
+`sourcebook --help` lists every step. [SPEC.md](SPEC.md) has the design decisions. To run the tests:
+`pip install -e '.[dev]' && pytest`.
 
 ## Licence and credit
 
-[MIT](LICENSE), copyright Fred McCoy. Copies and modified versions of this software must keep the copyright notice.
-Books carry a credit line on the last page (`credit` in `sourcebook/defaults.yaml`). Please keep it in books you publish.
+[MIT](LICENSE), copyright Fred McCoy. Use it, change it, ship it, and keep the copyright notice. Books carry a small credit
+line on the last page. You can turn it off, but I'd appreciate it if you left it in.

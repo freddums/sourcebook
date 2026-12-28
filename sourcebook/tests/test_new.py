@@ -94,6 +94,14 @@ def test_new_resumes_after_failure(home, faked, monkeypatch):
     assert design.new_book(str(home / "proj"), say=lambda s: None).plan()["chapters"]
 
 
+def test_wrong_language_leaves_no_book(home):
+    (home / "py").mkdir()
+    (home / "py/a.py").write_text("x = 1")
+    with pytest.raises(ValueError, match="only C and C"):
+        design.new_book(str(home / "py"), say=lambda s: None)
+    assert model.book_keys() == [] and not (home / "books/py").exists()
+
+
 def test_expensive_labeling_needs_yes(home, faked, monkeypatch):
     monkeypatch.setattr(design, "label_cost", lambda b, u: 5.0)
     with pytest.raises(ValueError, match="--yes"):

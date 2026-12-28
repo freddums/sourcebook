@@ -146,5 +146,5 @@ def test_exclude_globs_and_no_files(tmp_path):
     with pytest.raises(ValueError, match="only C and C"):
         extract(b)
     b.cfg["source"]["extensions"] = [".cxx"]
-    with pytest.raises(ValueError, match="no source files"):
+    with pytest.raises(ValueError, match="no C or C"):
         extract(b)

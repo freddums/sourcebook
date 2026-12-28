@@ -179,7 +179,13 @@ def new_book(source: str, name: str | None = None, yes: bool = False, say=print)
         old = {"title": key, "context": key, "author": _author(), "source": fetch.fetch(source, key), "chapters": []}
         _save(path, old)
     book = Book(key)
-    units = extract.extract(book)
+    try:
+        units = extract.extract(book)
+    except ValueError:
+        if not old["chapters"]:
+            path.unlink()  # nothing to make a book from: leave no empty one behind
+            path.parent.rmdir()
+        raise
     say(f"{len(units)} functions in {len({u.file for u in units.values()})} files")
     if not old["chapters"]:
         usd = label_cost(book, units)

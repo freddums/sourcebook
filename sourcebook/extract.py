@@ -121,7 +121,7 @@ def extract(book: Book) -> dict[str, Unit]:
         raise ValueError(f"only C and C++ are supported, not {', '.join(sorted(other))}")
     files = book.files()
     if not files:
-        raise ValueError(f"no source files with {book.cfg['source']['extensions']} under {book.src}")
+        raise ValueError(f"no C or C++ source files found under {book.src} (only C and C++ are supported)")
     parsed, seen = [], {}
     for p in files:
         rel = p.relative_to(book.src).as_posix()

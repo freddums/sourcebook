@@ -1,0 +1,73 @@
+chapters:
+- key: parsing
+  title: 'Reading: From Text to Tree'
+  brief: turns JSON text into a tree of items
+  sections:
+  - heading: cJSON_ParseWithLengthOpts
+    unit: cJSON.c::cJSON_ParseWithLengthOpts
+    why: 'auto: teach 3.3, logic, 1.00'
+  - heading: parse_object
+    unit: cJSON.c::parse_object
+    why: 'auto: teach 3.3, logic, 1.00'
+  - heading: parse_value
+    unit: cJSON.c::parse_value
+    why: 'auto: teach 3.2, logic, 1.00'
+  alternates:
+  - unit: cJSON.c::parse_array
+    why: 'auto: teach 3.2, logic, 1.00'
+  - unit: cJSON.c::parse_string
+    why: 'auto: teach 2.9, logic, 1.00'
+  - unit: cJSON.c::parse_number
+    why: 'auto: teach 2.6, logic, 1.00'
+  - unit: cJSON.c::utf16_literal_to_utf8
+    why: 'auto: teach 1.8, logic, 0.74'
+  - unit: cJSON.c::cJSON_ParseWithOpts
+    why: 'auto: teach 2.6, trivial, 1.00'
+- key: printing
+  title: 'Writing: From Tree to Text'
+  brief: turns a tree of items into JSON text, managing the output buffer
+  sections:
+  - heading: print_object
+    unit: cJSON.c::print_object
+    why: 'auto: teach 3.0, logic, 1.00'
+  - heading: print_value
+    unit: cJSON.c::print_value
+    why: 'auto: teach 3.0, logic, 1.00'
+  - heading: print
+    unit: cJSON.c::print
+    why: 'auto: teach 3.0, logic, 1.00'
+  alternates:
+  - unit: cJSON.c::print_array
+    why: 'auto: teach 2.6, logic, 1.00'
+  - unit: cJSON.c::cJSON_PrintBuffered
+    why: 'auto: teach 2.3, logic, 1.00'
+  - unit: cJSON.c::print_string_ptr
+    why: 'auto: teach 2.2, logic, 0.99'
+  - unit: cJSON.c::print_number
+    why: 'auto: teach 2.1, logic, 1.00'
+  - unit: cJSON.c::ensure
+    why: 'auto: teach 2.0, logic, 1.00'
+- key: tree
+  title: 'The Tree: Building and Editing Items'
+  brief: creates, links, finds, copies, compares and deletes items
+  sections:
+  - heading: apply_patch
+    unit: cJSON_Utils.c::apply_patch
+    why: 'auto: teach 3.0, logic, 0.51'
+  - heading: compare_json
+    unit: cJSON_Utils.c::compare_json
+    why: 'auto: teach 2.7, logic, 0.89'
+  - heading: merge_patch
+    unit: cJSON_Utils.c::merge_patch
+    why: 'auto: teach 2.6, logic, 0.55'
+  alternates:
+  - unit: cJSON_Utils.c::cJSONUtils_FindPointerFromObjectTo
+    why: 'auto: teach 2.6, logic, 0.55'
+  - unit: cJSON_Utils.c::get_item_from_pointer
+    why: 'auto: teach 2.5, logic, 0.85'
+  - unit: cJSON.c::get_object_item
+    why: 'auto: teach 2.5, logic, 0.98'
+  - unit: cJSON.c::cJSON_Compare
+    why: 'auto: teach 2.5, logic, 1.00'
+  - unit: cJSON_Utils.c::detach_path
+    why: 'auto: teach 2.4, logic, 0.77'

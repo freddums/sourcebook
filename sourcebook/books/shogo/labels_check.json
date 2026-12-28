@@ -1,0 +1,134 @@
+{
+ "ObjectDLL/BaseAI.cpp::BaseAI::PostPropRead": [
+  "ai"
+ ],
+ "ClientShellDLL/OptionsMenu.cpp::COptionsMenu::UnloadSurfaces": [
+  "ui"
+ ],
+ "ObjectDLL/DestructableWorldModel.cpp::CDestructableWorldModel::Save": [
+  "entities"
+ ],
+ "ClientShellDLL/Credits.h::CCredits::GetCredit": [
+  "ui"
+ ],
+ "ClientShellDLL/GibFX.cpp::CGibFX::UpdateGib": [
+  "rendering"
+ ],
+ "ObjectDLL/TractorBeam.cpp::TractorBeam::Save": [
+  "entities",
+  "weapons",
+  "mca"
+ ],
+ "ClientShellDLL/LineBallFX.h::CLineBallFX::CLineBallFX": [
+  "rendering"
+ ],
+ "ObjectDLL/Bouncer.cpp::CBouncer::~CBouncer": [
+  "entities"
+ ],
+ "Shared/DebrisTypes.cpp::GetDebrisBounceSound": [
+  "audio"
+ ],
+ "ClientShellDLL/DisplayModeMenu.cpp::CDisplayModeMenu::Init": [
+  "ui"
+ ],
+ "ObjectDLL/RiotServerShell.cpp::DeleteShogoServerShell": [
+  "gameloop"
+ ],
+ "ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::UpdateUnderWaterFX": [
+  "rendering"
+ ],
+ "ClientShellDLL/ClientInfoMgr.cpp::CClientInfoMgr::RemoveAllClients": [
+  "ui",
+  "networking"
+ ],
+ "ClientShellDLL/KeyboardMenu.cpp::CKeyboardMenu::LoadSurfaces": [
+  "ui"
+ ],
+ "ObjectDLL/KeyData.cpp::KeyData::Load": [
+  "entities"
+ ],
+ "ObjectDLL/Gabriel.cpp::Gabriel::BuildTauntScript": [
+  "ai"
+ ],
+ "ClientShellDLL/GibFX.cpp::CGibFX::CreateRandomGib": [
+  "rendering"
+ ],
+ "ClientShellDLL/SmokeFX.h::CSmokeFX::CSmokeFX": [
+  "rendering"
+ ],
+ "ClientShellDLL/LightFX.cpp::GetWaveValue": [
+  "rendering"
+ ],
+ "ObjectDLL/UltraPowerups.cpp::UltraInfrared::ObjectTouch": [
+  "entities",
+  "player"
+ ],
+ "ObjectDLL/GlassProp.cpp::GlassProp::EngineMessageFn": [
+  "entities"
+ ],
+ "ClientShellDLL/DisplayModeMenu.cpp::CDisplayModeMenu::PostCalculateMenuDims": [
+  "ui"
+ ],
+ "ObjectDLL/VolumeBrushTypes.cpp::LiquidFilterFn": [
+  "physics",
+  "entities",
+  "bsp"
+ ],
+ "ClientShellDLL/Music.cpp::CMusic::InitPlayLists": [
+  "audio"
+ ],
+ "ClientShellDLL/RiotSettings.cpp::CRiotSettings::ImplementMusicVolume": [
+  "audio",
+  "ui"
+ ],
+ "ClientShellDLL/DisplayOptionsMenu.cpp::CDisplayOptionsMenu::Init": [
+  "ui"
+ ],
+ "ObjectDLL/Weapons.cpp::CWeapons::ObjectMessageFn": [
+  "weapons"
+ ],
+ "Shared/ModelFuncs.cpp::GetGibModel": [
+  "rendering"
+ ],
+ "ObjectDLL/DialogTrigger.cpp::DialogTrigger::ObjectTouch": [
+  "entities"
+ ],
+ "ClientShellDLL/DeathFX.cpp::CDeathFX::CreateMechaDeathFX": [
+  "rendering"
+ ],
+ "ClientShellDLL/RiotMenu.cpp::CRiotMenu::SetErrorMsg": [
+  "ui"
+ ],
+ "ClientShellDLL/Credits.cpp::CCredits::HandleInput": [
+  "ui"
+ ],
+ "ObjectDLL/Upgrades.cpp::DamageUpgrade::DamageUpgrade": [
+  "entities",
+  "player"
+ ],
+ "ClientShellDLL/NetStart.cpp::NetDlg_Finished": [
+  "ui",
+  "networking"
+ ],
+ "ClientShellDLL/WinUtil.cpp::CWinUtil::WriteToDebugFile": [
+  "None of these"
+ ],
+ "ObjectDLL/Gabriel.cpp::Gabriel::InitializeWeapons": [
+  "ai",
+  "weapons"
+ ],
+ "ClientShellDLL/NetStart.cpp::NetStart_LoadLevelList": [
+  "networking",
+  "ui"
+ ],
+ "ObjectDLL/Trigger.cpp::Trigger::HandleTriggerMsg": [
+  "entities"
+ ],
+ "ClientShellDLL/MissionObjectives.cpp::CMissionObjectives::Save": [
+  "gameloop",
+  "ui"
+ ],
+ "ObjectDLL/Weapon.cpp::CWeapon::SetModelObject": [
+  "weapons"
+ ]
+}

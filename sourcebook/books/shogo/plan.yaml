@@ -1,0 +1,437 @@
+chapters:
+- key: entities
+  title: 'The Building Blocks: Objects, Entities, and Messages'
+  brief: 'Everything in Shogo''s world — doors, enemies, cameras, triggers, the player — is an object.
+    This chapter explains how LithTech''s object model works: how things are created, how they communicate
+    via messages, how the engine knows what each object is and what it can do.'
+  sections:
+  - heading: Receiving engine messages
+    unit: ObjectDLL/ObjectiveTrigger.cpp::ObjectiveTrigger::EngineMessageFn
+    why: pinned
+  - heading: Touch callbacks
+    unit: ObjectDLL/ObjectiveTrigger.cpp::ObjectiveTrigger::ObjectTouch
+    why: pinned
+  - heading: Taking damage
+    unit: ObjectDLL/Destructable.cpp::CDestructable::ObjectMessageFn
+    why: pinned
+  - heading: Spawning child objects
+    unit: ObjectDLL/Door.cpp::Door::SpawnTrigger
+    why: pinned
+  - heading: Reading its instructions
+    unit: ObjectDLL/ObjectiveTrigger.cpp::ObjectiveTrigger::ReadProp
+    why: pinned
+  alternates:
+  - unit: ObjectDLL/Destructable.cpp::CDestructable::HandleDamage
+    why: 'auto: teach 3.2, messages, 0.82'
+  - unit: ObjectDLL/Prop.cpp::Prop::EngineMessageFn
+    why: 'auto: teach 2.5, messages, 0.99'
+  - unit: ObjectDLL/BaseCharacter.cpp::CBaseCharacter::EngineMessageFn
+    why: 'auto: teach 2.5, messages, 0.72'
+  - unit: ObjectDLL/TriggerSound.cpp::TriggerSound::EngineMessageFn
+    why: 'auto: teach 2.4, messages, 0.94'
+  - unit: ObjectDLL/DialogTrigger.cpp::DialogTrigger::EngineMessageFn
+    why: 'auto: teach 2.4, messages, 0.94'
+- key: gameloop
+  title: 'The Heartbeat: How Shogo''s Game Loop Works'
+  brief: Every frame, Shogo's server shell decides what happens next. This chapter traces the main update
+    cycle — from CRiotServerShell::Update down through player physics, projectile ticks, and world state
+    — and explains how LithTech orchestrates time across a networked game.
+  sections:
+  - heading: The server tick
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::Update
+    why: pinned
+  - heading: The player tick
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::Update
+    why: pinned
+  - heading: Reading input
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::UpdateControlFlags
+    why: pinned
+  - heading: Applying physics
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::UpdateClientPhysics
+    why: pinned
+  - heading: The dialog pump
+    unit: ShogoServ/GameServDlg.cpp::CGameServDlg::OnStandardUpdate
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::Update
+    why: 'auto: teach 3.4, logic, 0.99'
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::DoRenderLoop
+    why: 'auto: teach 2.6, logic, 0.80'
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::OnCommandOn
+    why: 'auto: teach 2.6, messages, 0.56'
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::OnKeyDown
+    why: 'auto: teach 2.5, messages, 0.55'
+  - unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::RespawnPlayer
+    why: 'auto: teach 2.2, logic, 0.55'
+- key: physics
+  title: 'Mass and Velocity: The Physics Interface'
+  brief: Shogo doesn't simulate physics — it negotiates with the LithTech engine through a thin abstract
+    interface called PhysicsLT. This chapter examines that interface, how collision is reported, and what
+    the code reveals about 1998's approach to keeping a game world physically plausible without dedicated
+    physics hardware.
+  sections:
+  - heading: The physics contract
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::UpdateClientPhysics
+    why: pinned
+  - heading: Collision info
+    unit: ObjectDLL/Projectile.cpp::CProjectile::Detonate
+    why: pinned
+  - heading: Player movement
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::Update
+    why: pinned
+  - heading: Switching modes
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::ToggleVehicleMode
+    why: pinned
+  - heading: Starting over
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::Respawn
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/client_physics.cpp::UpdateMovingObject
+    why: 'auto: teach 2.7, logic, 0.98'
+  - unit: ObjectDLL/VolumeBrush.cpp::VolumeBrush::UpdatePhysics
+    why: 'auto: teach 2.2, logic, 0.74'
+  - unit: ClientShellDLL/CMoveMgr.cpp::CMoveMgr::UpdateInLiquid
+    why: 'auto: teach 2.0, logic, 0.65'
+  - unit: ClientShellDLL/client_physics.cpp::BounceMovingObject
+    why: 'auto: teach 2.0, logic, 0.99'
+  - unit: ClientShellDLL/CMoveMgr.cpp::CMoveMgr::UpdatePushers
+    why: 'auto: teach 1.9, logic, 0.86'
+- key: bsp
+  title: 'The World Itself: BSP, Portals, and Level Loading'
+  brief: Shogo's levels are BSP worlds — binary space partitioned geometry that the LithTech engine uses
+    to cull, collide, and render efficiently. This chapter covers how levels load, how the server transitions
+    between worlds, and how PolyGrid creates the game's dynamic water and terrain surfaces.
+  sections:
+  - heading: Entering the world
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::OnClientEnterWorld
+    why: pinned
+  - heading: Switching levels
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::SwitchToWorld
+    why: pinned
+  - heading: Dynamic geometry
+    unit: ObjectDLL/PolyGrid.cpp::PolyGrid::Setup
+    why: pinned
+  - heading: PolyGrid lifecycle
+    unit: ObjectDLL/PolyGrid.cpp::PolyGrid::EngineMessageFn
+    why: pinned
+  - heading: Level change triggers
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::CheckSwitchWorldCommand
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/ClientWeaponUtils.cpp::GetSurfaceType
+    why: 'auto: teach 1.4, trivial, 0.68'
+  - unit: ObjectDLL/SurfaceFunctions.h::GetSurfaceType
+    why: 'auto: teach 1.2, trivial, 0.87'
+  - unit: ObjectDLL/PolyGrid.cpp::PolyGrid::CacheFiles
+    why: 'auto: teach 1.2, setup, 0.69'
+  - unit: ClientShellDLL/plasma3.cpp::cs_PrecalculateData
+    why: 'auto: teach 1.0, setup, 0.59'
+  - unit: ObjectDLL/PolyGrid.cpp::PolyGrid::~PolyGrid
+    why: 'auto: teach 0.7, setup, 0.61'
+- key: rendering
+  title: 'Pixels and Polygons: The Rendering and Model System'
+  brief: Shogo's visual identity — the anime character designs, the mecha skin variants, the impact sprites
+    — lives in a set of lookup functions that map game state to asset filenames. This chapter examines
+    ModelFuncs.cpp, the surface type system, and how RotatingWorldModel and ScaleSprite bring the world
+    to life.
+  sections:
+  - heading: Choosing a model
+    unit: Shared/ModelFuncs.cpp::GetModel
+    why: pinned
+  - heading: The 731-line skin selector
+    unit: Shared/ModelFuncs.cpp::GetSkin
+    why: pinned
+  - heading: Model type classification
+    unit: Shared/ModelFuncs.cpp::GetModelType
+    why: pinned
+  - heading: Impact visuals
+    unit: Shared/SurfaceTypes.h::GetImpactSprite
+    why: pinned
+  - heading: Name resolution
+    unit: Shared/ModelFuncs.cpp::GetModelName
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::RenderCamera
+    why: 'auto: teach 2.6, logic, 0.86'
+  - unit: ClientShellDLL/SFXMgr.cpp::CSFXMgr::HandleSFXMsg
+    why: 'auto: teach 2.5, messages, 0.89'
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::UpdateContainerFX
+    why: 'auto: teach 2.2, logic, 0.74'
+  - unit: ClientShellDLL/PlayerCamera.cpp::CPlayerCamera::CameraUpdate
+    why: 'auto: teach 2.2, logic, 0.95'
+  - unit: ObjectDLL/ClientLightFX.cpp::ClientLightFX::EngineMessageFn
+    why: 'auto: teach 2.1, messages, 0.65'
+- key: player
+  title: 'You Are Here: The Player Object'
+  brief: 'CPlayerObj is the largest, most complex object in Shogo — it is the player. This chapter follows
+    the player from spawn to death: how the game finds a start point, how mode switching between on-foot
+    and mecha works, how the player saves and loads state, and how multiplayer initialization differs
+    from single-player.'
+  sections:
+  - heading: Coming alive
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::Respawn
+    why: pinned
+  - heading: Finding the start
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::FindStartPoint
+    why: pinned
+  - heading: Switching modes
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::SetPlayerMode
+    why: pinned
+  - heading: Getting in the mecha
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::ToggleVehicleMode
+    why: pinned
+  - heading: Playing with others
+    unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::MultiplayerInit
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/CMoveMgr.cpp::CMoveMgr::UpdateMotion
+    why: 'auto: teach 3.2, logic, 0.75'
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::UpdatePlayerFlags
+    why: 'auto: teach 2.5, logic, 0.86'
+  - unit: ObjectDLL/Inventory.cpp::Inventory::ObjectMessageFn
+    why: 'auto: teach 2.4, messages, 0.88'
+  - unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::EngineMessageFn
+    why: 'auto: teach 2.4, messages, 0.80'
+  - unit: ClientShellDLL/CMoveMgr.cpp::CMoveMgr::UpdateControlFlags
+    why: 'auto: teach 2.3, logic, 0.95'
+- key: ai
+  title: 'The Enemy Thinks: AI, Pathfinding, and Scripted Behavior'
+  brief: Shogo's enemies are driven by BaseAI — one large class (BaseAI.cpp is over 6,300 lines) that
+    manages states, scripts, and paths. This chapter examines how the AI decides what to do, how scripted
+    sequences are parsed and executed, and what the sound caching system reveals about how enemies perceive
+    the world.
+  sections:
+  - heading: What the enemy hears
+    unit: ObjectDLL/AISounds.cpp::CacheAISounds
+    why: pinned
+  - heading: Script commands
+    unit: ObjectDLL/AIScriptList.h::StringToAIScriptCmdType
+    why: pinned
+  - heading: Loading a script
+    unit: ObjectDLL/AIScriptList.h::AISCRIPTCMD::Load
+    why: pinned
+  - heading: Getting hit
+    unit: ObjectDLL/Projectile.cpp::CProjectile::HandlePotentialAIImpact
+    why: pinned
+  - heading: Cheating death
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::HandleCheatRemoveAI
+    why: pinned
+  alternates:
+  - unit: ObjectDLL/BaseAI.cpp::BaseAI::Update
+    why: 'auto: teach 3.2, logic, 0.99'
+  - unit: ObjectDLL/CharacterMgr.cpp::CCharacterMgr::FindAITarget
+    why: 'auto: teach 2.7, logic, 1.00'
+  - unit: ObjectDLL/BaseAI.cpp::BaseAI::ChooseTarget
+    why: 'auto: teach 2.7, logic, 1.00'
+  - unit: ObjectDLL/BaseAI.cpp::BaseAI::RecomputeState
+    why: 'auto: teach 2.7, logic, 0.99'
+  - unit: ObjectDLL/BaseAI.cpp::BaseAI::UpdateScriptCommand
+    why: 'auto: teach 2.6, logic, 0.99'
+- key: weapons
+  title: 'How Shogo Kills Things: The Weapon and Projectile System'
+  brief: 'Shogo: Mobile Armor Division ships with an arsenal split across two modes — on-foot infantry
+    combat and inside a 40-foot walking mecha. This chapter traces a single bullet from the moment you
+    pull the trigger to the moment something explodes, following the code through CWeapon, CProjectile,
+    and the surface-type system that decides what happens on impact.'
+  sections:
+  - heading: The weapon fires
+    unit: ObjectDLL/Weapon.cpp::CWeapon::Fire
+    why: pinned
+  - heading: The projectile lives
+    unit: ObjectDLL/Projectile.cpp::CProjectile::Update
+    why: pinned
+  - heading: The projectile finds its target
+    unit: ObjectDLL/Projectile.cpp::CProjectile::LockOnTarget
+    why: pinned
+  - heading: The projectile dies
+    unit: ObjectDLL/Projectile.cpp::CProjectile::Detonate
+    why: pinned
+  - heading: The arsenal is preloaded
+    unit: ObjectDLL/Weapon.cpp::CWeapon::CacheFiles
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/WeaponModel.cpp::CWeaponModel::SendFireMsg
+    why: 'auto: teach 2.8, logic, 0.99'
+  - unit: ObjectDLL/PlayerObj.cpp::CPlayerObj::HandleWeaponFireMessage
+    why: 'auto: teach 2.7, messages, 0.58'
+  - unit: ClientShellDLL/WeaponModel.cpp::CWeaponModel::Fire
+    why: 'auto: teach 2.5, logic, 0.99'
+  - unit: ObjectDLL/Projectile.cpp::CProjectile::DoVector
+    why: 'auto: teach 2.5, logic, 0.99'
+  - unit: ClientShellDLL/WeaponModel.cpp::CWeaponModel::UpdateWeaponModel
+    why: 'auto: teach 2.4, logic, 0.56'
+  deep_dive:
+    heading: 'The Arsenal: Design Philosophy in WeaponDefs and RiotProjectiles'
+    brief: 'WeaponDefs.h and RiotProjectiles.h together define every weapon and projectile type in Shogo:
+      Mobile Armor Division. Write 2 paragraphs of book prose — no headers, no bullet points, jump straight
+      into prose. Discuss what the weapon variety reveals about Shogo''s design philosophy: the split
+      between mecha weapons and on-foot weapons, the homing vs. dumb projectile distinction, what the
+      class hierarchy tells us about how Monolith thought about weapon behavior. Use 2-3 specific weapons
+      (Bullgut, Red Riot, Juggernaut, TOW) as examples. Do not open with ''The weapon definitions''.'
+- key: mca
+  title: 'Iron Giant: The Mobile Combat Armor System'
+  brief: 'The mecha — Shogo calls them Mobile Combat Armor — are the game''s signature feature. This chapter
+    examines the Vehicle class: how attachments work, how headlights are created, how targeting functions,
+    and what CacheMechaFiles tells us about the asset pipeline for a 40-foot walking weapon.'
+  sections:
+  - heading: Building the mecha
+    unit: ObjectDLL/Vehicle.cpp::Vehicle::Vehicle
+    why: pinned
+  - heading: Where to aim
+    unit: ObjectDLL/Vehicle.cpp::Vehicle::TargetPos
+    why: pinned
+  - heading: Lighting up
+    unit: ObjectDLL/Vehicle.cpp::Vehicle::CreateHeadLights
+    why: pinned
+  - heading: Tearing it apart
+    unit: ObjectDLL/Vehicle.cpp::Vehicle::RemoveAttachments
+    why: pinned
+  - heading: Preloading the iron
+    unit: ObjectDLL/GameStartPoint.cpp::GameStartPoint::CacheMechaFiles
+    why: pinned
+  alternates:
+  - unit: ObjectDLL/Vehicle.cpp::Vehicle::EngineMessageFn
+    why: 'auto: teach 2.1, messages, 0.54'
+  - unit: ObjectDLL/Vehicle.cpp::Vehicle::HandleWeaponChange
+    why: 'auto: teach 2.0, logic, 0.91'
+  - unit: ObjectDLL/UhlanA3.cpp::UhlanA3::UpdateAnimation
+    why: 'auto: teach 1.7, logic, 0.60'
+  - unit: ObjectDLL/BaseCharacter.cpp::CBaseCharacter::SetTransformAnimation
+    why: 'auto: teach 1.7, logic, 0.86'
+  - unit: ObjectDLL/Vehicle.cpp::Vehicle::HandHeldWeaponFirePos
+    why: 'auto: teach 1.6, logic, 0.71'
+- key: networking
+  title: 'Across the Wire: The Networking and Message System'
+  brief: 'Shogo shipped with multiplayer in 1998 — deathmatch, team play, and cooperative modes over LAN
+    and early internet. This chapter examines the message-passing architecture: OnMessage, GameSpy integration,
+    save/load over the network, and the server startup sequence.'
+  sections:
+  - heading: The message dispatcher
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::OnMessage
+    why: pinned
+  - heading: Saving state
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::HandleSaveGameMsg
+    why: pinned
+  - heading: Restoring state
+    unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::HandleLoadGameMsg
+    why: pinned
+  - heading: Starting the server
+    unit: ShogoServ/GameServDlg.cpp::CGameServDlg::StartServer
+    why: pinned
+  - heading: The network wizard
+    unit: ClientShellDLL/NetStart.cpp::NetStart_DoWizard#2
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::OnMessage
+    why: 'auto: teach 3.1, messages, 0.59'
+  - unit: ClientShellDLL/NetStart.cpp::NetStart_DoWizard
+    why: 'auto: teach 2.4, logic, 0.69'
+  - unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::HandleUpdatePlayerMsg
+    why: 'auto: teach 1.9, messages, 0.65'
+  - unit: ClientShellDLL/MessageMgr.cpp::CInputLine::Send
+    why: 'auto: teach 1.9, logic, 0.52'
+  - unit: ObjectDLL/RiotServerShell.cpp::CRiotServerShell::OnClientExitWorld
+    why: 'auto: teach 1.8, messages, 0.59'
+- key: audio
+  title: 'The Sound of Impact: Audio, Music, and Surface Acoustics'
+  brief: Shogo's audio system is surface-aware — bullets sound different hitting concrete versus flesh
+    versus metal, footsteps change with the floor, and the music system responds to gameplay state. This
+    chapter traces sound from surface contact through PlaySoundInfo to the speaker.
+  sections:
+  - heading: What you walk on
+    unit: Shared/SurfaceTypes.h::GetFootStepSound
+    why: pinned
+  - heading: What you hit
+    unit: Shared/SurfaceTypes.h::GetImpactSound
+    why: pinned
+  - heading: Where it came from
+    unit: Shared/SurfaceTypes.h::GetImpactSoundDir
+    why: pinned
+  - heading: A door that sings
+    unit: ObjectDLL/Door.cpp::Door::StartSound
+    why: pinned
+  - heading: Sound budgeting
+    unit: ObjectDLL/AISounds.cpp::CanPlaySound
+    why: pinned
+  alternates:
+  - unit: AppHeaders/engineobjects.c::as_MessageFn
+    why: 'auto: teach 2.0, messages, 0.58'
+  - unit: ObjectDLL/TriggerSound.cpp::TriggerSound::PlaySound
+    why: 'auto: teach 1.8, logic, 0.81'
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::UpdateSoundReverb
+    why: 'auto: teach 1.7, logic, 0.99'
+  - unit: ObjectDLL/BaseCharacter.cpp::CBaseCharacter::PlayDialogSound
+    why: 'auto: teach 1.6, logic, 0.83'
+  - unit: ClientShellDLL/WeaponFX.cpp::CWeaponFX::PlayImpactSound
+    why: 'auto: teach 1.5, logic, 0.68'
+- key: ui
+  title: 'What the Pilot Sees: Menus, HUD, and Transmissions'
+  brief: 'Everything drawn on top of the world: the HUD, the menus, and the story transmissions that interrupt
+    play. This chapter follows how the client shell composes the interface, how the HUD redraws only what
+    changed, and how menus are built from pre-rendered text surfaces.'
+  sections:
+  - heading: Drawing the interface
+    unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::DrawInterface
+    why: pinned
+  - heading: Only what changed
+    unit: ClientShellDLL/PlayerStats.cpp::CPlayerStats::Update
+    why: pinned
+  - heading: Incoming transmission
+    unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::HandleTransmission
+    why: pinned
+  - heading: Choosing from the main menu
+    unit: ClientShellDLL/MainMenu.cpp::CMainMenu::Return
+    why: pinned
+  - heading: Rebinding a key
+    unit: ClientShellDLL/KeyboardMenu.cpp::CKeyboardMenu::SetCurrentSelection
+    why: pinned
+  alternates:
+  - unit: ClientShellDLL/NetStart.cpp::NetDlg_Game
+    why: 'auto: teach 1.7, messages, 0.68'
+  - unit: ClientShellDLL/MessageMgr.cpp::CInputLine::HandleKeyDown
+    why: 'auto: teach 1.7, messages, 0.92'
+  - unit: ClientShellDLL/PlayerStats.cpp::CPlayerStats::UpdatePlayerWeapon
+    why: 'auto: teach 1.6, logic, 0.80'
+  - unit: ClientShellDLL/KeyboardMenu.cpp::CKeyboardMenu::KeyRemappable
+    why: 'auto: teach 1.6, logic, 0.81'
+  - unit: ClientShellDLL/RiotClientShell.cpp::CRiotClientShell::DrawTransmission
+    why: 'auto: teach 1.6, logic, 0.57'
+- key: learnings
+  title: 'What Shogo Still Teaches: Lessons for Modern Developers and Designers'
+  brief: Having traced Shogo from a single bullet to the whole networked world that contains it, this
+    closing chapter steps back from the code to ask what a 27-year-old game engine still has to teach
+    the people building and designing games today — not as nostalgia, but as working principles that survived
+    the constraints that produced them.
+  synthesis: true
+  sections:
+  - heading: The Wall Between Engine and Game
+    brief: 'Shogo enforced a hard DLL boundary between the licensed LithTech core and the game code (game
+      code holds engine objects only as opaque HOBJECT handles, everything routed through EngineMessageFn).
+      Draw the modern lesson: separation of concerns and clean module boundaries — what ECS, engine/gameplay
+      layering, and plugin APIs in Unreal/Unity/Godot inherited from this instinct, and where a rigid
+      DLL wall cost them that a modern reflection/codegen approach now avoids.'
+  - heading: Talking in Messages, Not Method Calls
+    brief: 'Objects couldn''t call each other directly across the engine boundary, so they passed string-and-integer
+      messages (ObjectMessageFn, the save/load and networking message dispatch). Lesson for today: event/message
+      decoupling, why modern engines still lean on event buses and networked RPCs, and the tradeoff between
+      the clarity of a direct call and the flexibility of a message.'
+  - heading: Reconstruct State Instead of Storing It
+    brief: 'Under 1998 bandwidth and memory limits, Shogo inferred rather than stored — dirty-flag networking
+      that sends only ''news'', collision rebuilt from velocity and a plane equation rather than a stored
+      contact point, client-side prediction. Lesson: bandwidth/memory discipline, snapshot deltas, and
+      why ''trust the client to reconstruct'' is both the root of responsiveness and the root of cheating.'
+  - heading: Cache at the Door, Never Mid-Fight
+    brief: 'The SS_CACHING phase and CacheFiles/CacheMechaFiles preloaded every model, skin, and sound
+      at level load so gameplay never hitched. Lesson for modern developers: preloading, object pooling,
+      streaming budgets, and hitch-free frame pacing — the same problem PS5/PC games still fight, just
+      at a larger scale.'
+  - heading: Small Abstractions, Large Arsenals
+    brief: 'A whole arsenal came from a tiny set of building blocks — the CWeapon/CProjectile factory
+      split, homing vs. dumb projectiles, the surface-type table driving impact effects and sounds. Lesson
+      for designers and developers: data-driven design and composition over special-casing; how a few
+      orthogonal parameters produce combinatorial variety without combinatorial code.'
+  - heading: How Constraints Became the Design
+    brief: 'Shogo''s signature — the on-foot/mecha mode switch, the anime identity, the readable systems
+      — grew directly out of hardware and tooling limits that forced transparency. Lesson for designers:
+      constraints as a creative engine, the value of systems a single person can hold in their head, and
+      what modern teams lose when middleware hides the machine. End the chapter (and book) on this note.'

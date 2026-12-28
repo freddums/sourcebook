@@ -67,22 +67,28 @@ What that buys you:
 
 - **Scores you can act on.** Low-confidence labels stay out of the plan, and paragraphs under the cutoff get rewritten or
   cut. The score is a ranking signal, not a guaranteed probability.
-- **It's cheap enough to ask about everything.** Labeling costs about $0.0002 per function. Writing costs about $0.04 per
-  section. So it looks at every function of six lines or more, and only pays for prose on the ones that make the book.
+- **It's fast and cheap enough to ask about everything.** Labeling costs a fraction of a cent per function. Writing costs
+  about $0.04 per section. So it looks at every function of six lines or more, and only pays for prose on the ones that make the book.
 - **The writer doesn't grade its own work.** A separate model, with a narrower question, does the checking.
 
-Does it work? On small samples, so far:
+So is it more accurate? **No.** I gave the same 40 Shogo functions, with the same questions, to two generative LLMs:
 
-| Test | Result |
-| --- | --- |
-| Put 40 functions in the right chapter, keyword matching (the old way) | 15 of 40 |
-| Same 40, decision model (the default, Nemotron 3.5 Decision) | 35 of 40 |
-| Accurate paragraphs the fact check let through | 37 of 37 |
-| Paragraphs with one fact changed that it caught | 9 of 10 |
+| Which chapter does this function belong in? | Right, out of 40 | Cost per 1,000 functions | Typical wait per function |
+| --- | --- | --- | --- |
+| Keyword matching (the old way) | 15 | free | none |
+| Nemotron 3.5 Decision (the default) | 35-36 | $0.12 | 0.3 s |
+| Qwen4-35B-A3B, a small open LLM | 38-40 | $0.28 | 2 s |
+| Claude Sonnet 5.5, a large LLM | 39 | $5.60 | 1.7 s |
 
-Two caveats. The reference labels for those 40 functions came from an LLM, not a human expert. And I haven't run a
-generative LLM on the same labeling test, so the case for a decision model here is about cost, fixed answers and usable
-scores. It isn't a claim that it's more accurate.
+Two runs each, December 2026. The LLMs got a few more right. The decision model was the fastest and cheapest, by a lot
+against the large LLM and by a little against the small one. For sorting functions, close is good enough: you see the plan
+and can fix it before paying for prose. If accuracy mattered more than speed here, a small LLM would be a fair choice.
+
+Two caveats. It's 40 functions from one codebase, so a gap of a few answers could be luck. And the reference answers came
+from Claude, not a human expert, which may favor the LLMs.
+
+The fact check is a separate test, and I've only run the decision model on it. It passed 37 of 37 accurate paragraphs and
+caught 9 of 10 with one fact changed.
 
 ## Harder than it looked
 

@@ -33,7 +33,7 @@ Between the two, a person can edit `book.yaml` and `plan.yaml`. One-way: labels 
   hand-written brief said "398-line class"; the writer repeated it as fact and it was wrong.
 - **Labels.** One request per function: subsystem (one option per chapter, from its `covers` line), role, teaching value.
   Reference sample of 40 Shogo functions: mammoth-1 37, Nemotron 35, the old keyword rule 15. Generative LLMs, same input,
-  two runs: Qwen4-35B-A3B 40 and 38, claude-sonnet-5-5 39 and 39; Nemotron rerun 36 and 35. Nemotron is the default:
+  mean of ten runs: Qwen4-35B-A3B 38.3, claude-sonnet-5-5 39.0, Nemotron 35.3. Nemotron is the default:
   close enough, fastest and cheapest, needs one key, and is not capped at 100k tokens per minute. The sample was labeled by Claude, blind to model output.
 - **Plan.** Pins first, else subsystem match at confidence >= 0.5, ranked by teaching value. The model chooses from picks plus
   alternates. An invalid answer falls back to the ranking.

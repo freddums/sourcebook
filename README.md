@@ -73,16 +73,27 @@ What that buys you:
 
 So is it more accurate? **No.** I gave the same 40 Shogo functions, with the same questions, to two generative LLMs:
 
-| Which chapter does this function belong in? | Right, out of 40 | Cost per 1,000 functions | Typical wait per function |
+| Which chapter does this function belong in? | Right, out of 40 (average) | Cost per 1,000 functions | Typical wait per function |
 | --- | --- | --- | --- |
 | Keyword matching (the old way) | 15 | free | none |
-| Nemotron 3.5 Decision (the default) | 35-36 | $0.12 | 0.3 s |
-| Qwen4-35B-A3B, a small open LLM | 38-40 | $0.28 | 2 s |
-| Claude Sonnet 5.5, a large LLM | 39 | $5.60 | 1.7 s |
+| Nemotron 3.5 Decision (the default) | 35.3 | $0.12 | 0.3 s |
+| Qwen4-35B-A3B, a small open LLM | 38.3 | $0.28 | 2 s |
+| Claude Sonnet 5.5, a large LLM | 39.0 | $5.60 | 1.7 s |
 
-Two runs each, December 2026. The LLMs got a few more right. The decision model was the fastest and cheapest, by a lot
+Ten runs per model, December 2026. The LLMs got a few more right. The decision model was the fastest and cheapest, by a lot
 against the large LLM and by a little against the small one. For sorting functions, close is good enough: you see the plan
 and can fix it before paying for prose. If accuracy mattered more than speed here, a small LLM would be a fair choice.
+
+I also asked every model how confident it was, all ten times:
+
+| | Confidence when right | When wrong | Typical swing between runs |
+| --- | --- | --- | --- |
+| Nemotron 3.5 Decision | 0.90 | 0.64 | 0.01 |
+| Qwen4-35B-A3B | 0.77 | 0.55 | 0.24 |
+| Claude Sonnet 5.5 | 0.77 | 0.50 (one function) | 0.00 |
+
+All three were less sure when they were wrong, so useful confidence isn't unique to decision models. Against the small LLM,
+the decision model's advantage is steadiness: ask twice and you get nearly the same number.
 
 Two caveats. It's 40 functions from one codebase, so a gap of a few answers could be luck. And the reference answers came
 from Claude, not a human expert, which may favor the LLMs.

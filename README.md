@@ -69,19 +69,21 @@ Sourcebook makes decisions with a cutoff. Above the line, a function can go in t
 works if the score means the same thing each time you ask. If it moves, the same code gives you a different book on
 Tuesday, and you can't tune the cutoff because you're chasing noise.
 
-So I asked each model the same questions about the same 40 functions, ten times over:
+So I asked each model the same questions about the same functions, ten times over. I used 40 functions from Shogo, a messy
+1998 game, and 40 from LevelDB, a tidy and well-known library:
 
-| | Typical swing in confidence | Functions that changed sides of a 0.7 cutoff | Cost per 1,000 functions |
-| --- | --- | --- | --- |
-| **Nemotron 3.5 Decision (the default)** | **0.01** | **4 of 40** | **$0.12** |
-| Qwen4-35B-A3B, a small LLM | 0.24 | 24 of 40 | $0.28 |
-| Same, with temperature set to 0 | 0.13 | 18 of 40 | $0.25 |
-| Claude Sonnet 5.5, a large LLM | 0.00 | 3 of 40 | $5.60 |
+| | Changed sides of a 0.7 cutoff, Shogo | Same, LevelDB | Typical swing, Shogo / LevelDB | Cost per 1,000 functions |
+| --- | --- | --- | --- | --- |
+| **Nemotron 3.5 Decision (the default)** | **4 of 40** | **2 of 40** | **0.01 / 0.001** | **$0.09-0.12** |
+| Qwen4-35B-A3B, a small LLM | 24 of 40 | 6 of 40 | 0.24 / 0.06 | $0.16-0.28 |
+| Same, with temperature set to 0 | 18 of 40 | 3 of 40 | 0.13 / 0.02 | $0.14-0.25 |
+| Claude Sonnet 5.5, a large LLM | 3 of 40 | 0 of 40 | 0.00 / 0.000 | $5.38-5.60 |
 
-The small LLM couldn't hold a line, even with its randomness turned down. The large one could, at nearly 50 times the price.
-The decision model was the only one that was both steady and cheap.
+On messy code, the small LLM couldn't hold a line. On tidy code, it nearly could, and the gap mostly closed. The large LLM
+was steady on both, at around 50 times the price. The decision model was the cheapest and fastest on both, and steadier than
+the small LLM on both. So the messier your code, the more this matters.
 
-Steady doesn't mean right. The decision model got two of the 40 wrong all ten times. What steadiness gives you is a mistake
+Steady doesn't mean right. On Shogo, the decision model got two of the 40 wrong all ten times. What steadiness gives you is a mistake
 you can find, fix once and trust to stay fixed.
 
 It's also fast, at about 0.3 seconds per function, so it can look at every function of six lines or more and save the
@@ -102,11 +104,11 @@ Ten runs per model, December 2026. The LLMs got a few more right. The decision m
 against the large LLM and by a little against the small one. For sorting functions, close is good enough: you see the plan
 and can fix it before paying for prose. If accuracy mattered more than speed here, a small LLM would be a fair choice.
 
-All three were less confident when they were wrong, so a useful score isn't unique to decision models. A cheap, repeatable
-one was, in this test.
+All three were less confident when they were wrong, so a useful score isn't unique to decision models.
 
-Two caveats. It's 40 functions from one codebase, so a gap of a few answers could be luck. And the reference answers came
-from Claude, not a human expert, which may favor the LLMs.
+Two caveats. Accuracy is measured on 40 functions from one codebase, so a gap of a few answers could be luck. And the
+reference answers came from Claude, not a human expert, which may favor the LLMs. I don't have reference answers for LevelDB
+yet, so there's no accuracy figure for it.
 
 The fact check is a separate test, and I've only run the decision model on it. It passed 37 of 37 accurate paragraphs and
 caught 9 of 10 with one fact changed.

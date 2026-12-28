@@ -153,3 +153,17 @@ def test_cli_errors_are_one_line(home, capsys):
             main(args)
     err = capsys.readouterr().err.strip().split("\n")
     assert len(err) == 3 and all(l.startswith("error: ") for l in err)
+
+
+def test_warns_when_project_has_no_licence(home, faked):
+    said = []
+    book = design.new_book(str(home / "proj"), say=said.append)
+    assert any("no licence" in x for x in said) and "belong to" in book.cfg["colophon"]
+    (home / "proj/COPYING").write_text("MIT")
+    said = []
+    book = design.new_book(str(home / "proj"), name="two", say=said.append)
+    assert not any("no licence" in x for x in said) and "own licence" in book.cfg["colophon"]
+
+
+def test_chapter_count():
+    assert [design.chapter_count(n) for n in (5, 28, 130, 383, 2609)] == [3, 3, 6, 10, 12]

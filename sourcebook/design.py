@@ -88,9 +88,15 @@ def readme(book: Book) -> str:
     return "(none)"
 
 
+def has_licence(book: Book) -> bool:
+    """A licence file in the source folder or, for a link to a folder in a repo, in the repo."""
+    roots = {book.src, ROOT / "build" / book.key / "src"}
+    return any(re.match(r"(un)?licen[cs]e|copying", p.name, re.I) for r in roots if r.is_dir() for p in r.iterdir())
+
+
 def chapter_count(eligible: int) -> int:
     """3 for a small library, 12 for a large program."""
-    return max(3, min(12, round(eligible ** 0.5 / 4)))
+    return max(3, min(12, round(eligible ** 0.5 / 2)))
 
 
 def _key(text: str) -> str:
@@ -195,10 +201,14 @@ def new_book(source: str, name: str | None = None, yes: bool = False, say=print)
         say(f"designing chapters with {book.cfg['models']['writer']}")
         d = design_book(book, units)
         src = old["source"]
+        licensed = has_licence(book)
+        if not licensed:
+            say("no licence file found: fine to read yourself, but ask the owner before sharing a book that quotes the code")
         origin = f" ({src['url']}, commit {src['commit'][:12]})" if src.get("url") else ""
         old.update(title=d["title"], subtitle=d["subtitle"], context=d["context"],
                    colophon=f"Generated from the source code of {d['context']}{origin}. "
-                            "Code excerpts remain under that project's own licence.",
+                            + ("Code excerpts remain under that project's own licence." if licensed else
+                              "Code excerpts belong to that project's authors."),
                    cover={"tagline": d["tagline"], "footer": (src.get("url") or key).split("//")[-1]},
                    source={**src, "exclude": d["exclude"]}, chapters=d["chapters"])
         _save(path, old)

@@ -13,7 +13,7 @@ checked against that function before it is kept.
 
 Needs Python 3.11+, git, [pandoc](https://pandoc.org/installing.html) 3+, and a [DeepInfra](https://deepinfra.com) API key.
 
-    git clone <this repo> && cd sourcebook
+    git clone https://github.com/freddums/sourcebook && cd sourcebook
     python3 -m venv .venv && source .venv/bin/activate
     pip install -e .
     cp .env.example .env                               # then paste your key into .env
@@ -46,3 +46,8 @@ labeling. A 28-function library cost under $0.50 and took under two minutes. `ne
 - `build/` is not in git. It holds your finished chapters: back it up.
 
 `sourcebook --help` lists the single steps. Design notes: `SPEC.md`. Tests: `pip install -e '.[dev]' && pytest`.
+
+## Licence and credit
+
+[MIT](LICENSE), copyright Fred McCoy. Copies and modified versions of this software must keep the copyright notice.
+If you publish a book made with it, please credit "Made with Sourcebook by Fred McCoy" and link to this repo.

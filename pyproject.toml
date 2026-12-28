@@ -1,6 +1,10 @@
 [project]
 name = "sourcebook"
 version = "0.1.0"
+description = "Turns a C or C++ codebase into a book that explains how it works"
+readme = "README.md"
+license = {file = "LICENSE"}
+authors = [{name = "Fred McCoy"}]
 requires-python = ">=3.11"
 dependencies = ["httpx>=0.29", "pyyaml>=6.0", "python-dotenv>=1.2", "tree-sitter", "tree-sitter-cpp"]
 

@@ -123,6 +123,11 @@ def _no_highlight() -> str:
     return "--syntax-highlighting=none" if tuple(map(int, v.split(".")[:2])) >= (3, 8) else "--no-highlight"
 
 
+def _back_page(cfg: dict) -> list[str]:
+    """Colophon and tool credit, whichever are set."""
+    return [t.strip() for t in (cfg.get("colophon"), cfg.get("credit")) if t and t.strip()]
+
+
 def _meta(cfg: dict) -> dict:
     meta = {"title": esc(cfg["title"]), "author": esc(cfg.get("author", "")),
             "lang": cfg.get("lang", "en"), "date": date.today().isoformat()}
@@ -135,7 +140,7 @@ def epub(book, theme: str = "light") -> Path:
     """out/<Slug>.epub (light) or out/<Slug>_dark.epub. Chapters-only ToC, no highlighting."""
     cfg = book.cfg
     out = book.out / (book_slug(book) + ("" if theme == "light" else f"_{theme}") + ".epub")
-    colophon = "# Colophon {.unnumbered .unlisted}\n\n" + esc(cfg.get("colophon", "").strip()) + "\n"
+    colophon = "# Colophon {.unnumbered .unlisted}\n\n" + "\n\n".join(map(esc, _back_page(cfg))) + "\n"
     md = "\n\n".join([to_markdown(c) for c in book.chapters()] + [colophon])
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -200,7 +205,8 @@ def html(book) -> Path:
     cfg, units, chapters = book.cfg, book.units(), book.chapters()
     e = htmllib.escape
     sub = f'<p>{e(cfg["subtitle"])}</p>' if cfg.get("subtitle") else ""
-    colophon = f'<footer><hr><p><em>{e(cfg["colophon"].strip())}</em></p></footer>' if cfg.get("colophon") else ""
+    colophon = "".join(f"<p><em>{e(t)}</em></p>" for t in _back_page(cfg))
+    colophon = f"<footer><hr>{colophon}</footer>" if colophon else ""
     page = f"""<!DOCTYPE html>
 <html lang="{e(cfg.get("lang", "en"))}">
 <head>
@@ -376,6 +382,7 @@ def _obsidian_files(book) -> dict[str, str]:
     idx += ["## Chapters"] + [f"- {link('Chapters', chap_stem[i], c['title'])}" for i, c in enumerate(chapters)]
     idx += ["", "## Functions"] + [f"- {fn_link(u)}" for u in fn_stem]
     idx += ["", "## Classes"] + [f"- {cls_link(c)}" for c in cls_stem]
+    idx += [x for t in _back_page(cfg) for x in ("", f"*{t}*")]
     files[f"{title}.md"] = "\n".join(idx) + "\n"
     return files
 

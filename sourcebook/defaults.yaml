@@ -1,5 +1,6 @@
 # Used by every book. A book.yaml overrides any key below, one level under each section.
 lang: en
+credit: Made with Sourcebook by Fred McCoy, https://github.com/freddums/sourcebook   # last page of every book; "" removes it
 
 source:
   extensions: [.c, .h, .cc, .cpp, .cxx, .hh, .hpp, .hxx, .inl]

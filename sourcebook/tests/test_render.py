@@ -228,3 +228,15 @@ def test_cover_uses_the_books_words():
     svg = assets.cover_svg({"title": "How <Tiny> & Friends Work, at Considerable Length", "cover": {"tagline": "a < b"}})
     xml.dom.minidom.parseString(svg)
     assert "SHOGO" not in svg.upper() and "@" not in svg and "HOW &lt;TINY&gt;" in svg
+
+
+def test_credit_in_every_format_and_removable(tmp_path):
+    line = "Made with X, https://x.test/y_z"
+    for credit, want in ((line, True), ("", False)):
+        book = make_book(tmp_path / str(want))
+        book.cfg["credit"] = credit
+        light, _, html, notes = render.render_all(book)
+        z = zipfile.ZipFile(light)
+        texts = ["".join(z.read(n).decode() for n in z.namelist() if n.endswith(".xhtml")), html.read_text(),
+                 "".join(p.read_text() for p in notes.glob("*.md"))]
+        assert [line in t for t in texts] == [want] * 3

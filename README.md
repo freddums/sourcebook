@@ -50,4 +50,4 @@ labeling. A 28-function library cost under $0.50 and took under two minutes. `ne
 ## Licence and credit
 
 [MIT](LICENSE), copyright Fred McCoy. Copies and modified versions of this software must keep the copyright notice.
-If you publish a book made with it, please credit "Made with Sourcebook by Fred McCoy" and link to this repo.
+Books carry a credit line on the last page (`credit` in `sourcebook/defaults.yaml`). Please keep it in books you publish.

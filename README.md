@@ -26,6 +26,13 @@ every tick of the game, and this is where it gets to the end of the list:
 In other words: fall out of the world, and the game hits you for 100,000 damage. It's one `if` statement near the end of a
 very long function. You'd never know to ask about it.
 
+## Why I built this
+
+I used to mod Shogo when I was a teenager. As an adult, I wanted to go back and understand how the game actually works.
+
+So I wrote a script to turn its source code into a book I could sit down and read. That script grew into Sourcebook, which
+does the same for other C and C++ projects. Shogo is still the game I test it on, which is why it keeps turning up below.
+
 ## The problem
 
 Code tells you what it does, one function at a time. It doesn't tell you where to start, what matters, or what you can
@@ -38,8 +45,7 @@ You can paste files into a chatbot and ask. That works for one function. For a w
    book about it covers 66 sections.
 3. **It sounds right even when it's wrong.** A confident explanation of code that doesn't exist reads just like a good one.
 
-I hit that third one myself. Sourcebook started as a script for that one Shogo book, and the first version
-wrote four sections without ever seeing the source. Three of them were the model politely declining to answer, printed in
+I hit that third one myself. The first version of my Shogo script wrote four sections without ever seeing the source. Three of them were the model politely declining to answer, printed in
 the book as if they were chapters. Most of the design below exists so that can't happen quietly again.
 
 ## What it's good for

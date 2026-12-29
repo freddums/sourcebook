@@ -90,8 +90,8 @@ p < 0.001 against its default settings). With temperature at 0 the gap is still 
 LevelDB it's thin (p = 0.03 and 0.07).
 
 The cutoff matters, though. Sourcebook currently uses 0.5, and there Nemotron was no steadier than the small LLM: 15 of 160
-against 17 on Shogo. Only mammoth-1 held at 0.5 too, with 3. So this is a reason to raise the cutoff or switch models, not a
-blanket win.
+against 17 on Shogo. Only mammoth-1 was clearly steadier at both cutoffs, with 3 at 0.5. So this isn't a blanket win for
+decision models. It's a strong case for mammoth-1, which needs a second API key (see `models` in `sourcebook/defaults.yaml`).
 
 A large LLM can be steady as well. In a smaller test, Claude Sonnet 5.5 moved as little as Nemotron, at around 50 times the
 price.
@@ -119,7 +119,7 @@ statistically significant. The decision models were the fastest and cheapest, by
 against the small one. For sorting functions, close is good enough: you see the plan
 and can fix it before paying for prose. If accuracy mattered more than speed here, a small LLM would be a fair choice.
 
-All three were less confident when they were wrong, so a useful score isn't unique to decision models.
+All four were less confident when they were wrong, so a useful score isn't unique to decision models.
 
 Two caveats. Accuracy is measured on 40 functions from one codebase, so a gap of a few answers could be luck. And the
 reference answers came from Claude, not a human expert, which may favor the LLMs. I don't have reference answers for LevelDB

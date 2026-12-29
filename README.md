@@ -9,16 +9,22 @@ Obsidian notes.
     sourcebook new https://github.com/benhoyt/inih     # plans the book, shows the outline and what it will cost
     sourcebook make inih                               # writes it, checks it, exports it
 
-Here's a piece of what came out for [inih](https://github.com/benhoyt/inih), a small INI parser:
+Here's a sample from Shogo: Mobile Armor Division, a 1998 mech shooter. The section covers what happens to the player on
+every tick of the game, and this is where it gets to the end of the list:
 
-> ```c
->     while (*s && isspace((unsigned char)(*s)))
+> The last cue is a safety net for a player who has escaped the level geometry.
+>
+> ```cpp
+> if (vPos.x < vMin.x || vPos.y < vMin.y || vPos.z < vMin.z ||
+> 	vPos.x > vMax.x || vPos.y > vMax.y || vPos.z > vMax.z)
 > ```
 >
-> Checking `*s` first means the loop halts at the terminating NUL, so a line made entirely of blanks yields a pointer to
-> the end of the string and never reads past it. The cast to `unsigned char` before calling the standard isspace matters
-> because plain `char` may be signed, and the C standard only defines the ctype functions for values that fit in
-> `unsigned char` (or EOF).
+> The function compares the object's position against the box returned by `GetWorldBox` on all three axes. If the player is
+> outside it, the code doesn't remove the player directly. It sends the player a `MID_DAMAGE` message worth 100000.0f with
+> damage type `DT_KATO`, so the death goes through whatever the object's damage handling does with any other hit.
+
+In other words: fall out of the world, and the game hits you for 100,000 damage. It's one `if` statement near the end of a
+very long function. You'd never know to ask about it.
 
 ## The problem
 
@@ -69,21 +75,28 @@ Sourcebook makes decisions with a cutoff. Above the line, a function can go in t
 works if the score means the same thing each time you ask. If it moves, the same code gives you a different book on
 Tuesday, and you can't tune the cutoff because you're chasing noise.
 
-So I asked each model the same questions about the same functions, ten times over. I used 40 functions from Shogo, a messy
-1998 game, and 40 from LevelDB, a tidy and well-known library:
+So I tested it. I picked 320 functions at random, 160 from Shogo (messy) and 160 from LevelDB (tidy), and asked each model
+the same questions five times. Then I counted the functions whose score landed on both sides of a 0.7 cutoff:
 
-| | Changed sides of a 0.7 cutoff, Shogo | Same, LevelDB | Typical swing, Shogo / LevelDB | Cost per 1,000 functions |
+| | Shogo | LevelDB | Typical swing, Shogo / LevelDB | Cost per 1,000 functions |
 | --- | --- | --- | --- | --- |
-| **Nemotron 3.5 Decision (the default)** | **4 of 40** | **2 of 40** | **0.01 / 0.001** | **$0.09-0.12** |
-| Qwen4-35B-A3B, a small LLM | 24 of 40 | 6 of 40 | 0.24 / 0.06 | $0.16-0.28 |
-| Same, with temperature set to 0 | 18 of 40 | 3 of 40 | 0.13 / 0.02 | $0.14-0.25 |
-| Claude Sonnet 5.5, a large LLM | 3 of 40 | 0 of 40 | 0.00 / 0.000 | $5.38-5.60 |
+| **mammoth-1**, a decision model | **1 of 160** | **1 of 160** | 0.000 / 0.000 | $0.10 |
+| **Nemotron 3.5 Decision**, a decision model (the default) | **14 of 160** | **1 of 160** | 0.010 / 0.001 | $0.09 |
+| Qwen4-35B-A3B, a small LLM | 77 of 160 | 17 of 160 | 0.170 / 0.050 | $0.18 |
+| Same, with temperature set to 0 | 62 of 160 | 7 of 160 | 0.120 / 0.020 | $0.16 |
 
-On messy code, the small LLM couldn't hold a line. On tidy code, it nearly could, and the gap mostly closed. The large LLM
-was steady on both, at around 50 times the price. The decision model was the cheapest and fastest on both, and steadier than
-the small LLM on both. So the messier your code, the more this matters.
+Both decision models beat the small LLM on both codebases, and the gap is far too big to be luck (exact McNemar test:
+p < 0.001 against its default settings). With temperature at 0 the gap is still clear on Shogo (p < 0.001), but on tidy
+LevelDB it's thin (p = 0.03 and 0.07).
 
-Steady doesn't mean right. On Shogo, the decision model got two of the 40 wrong all ten times. What steadiness gives you is a mistake
+The cutoff matters, though. Sourcebook currently uses 0.5, and there Nemotron was no steadier than the small LLM: 15 of 160
+against 17 on Shogo. Only mammoth-1 held at 0.5 too, with 3. So this is a reason to raise the cutoff or switch models, not a
+blanket win.
+
+A large LLM can be steady as well. In a smaller test, Claude Sonnet 5.5 moved as little as Nemotron, at around 50 times the
+price.
+
+Steady doesn't mean right. In the accuracy test below, Nemotron got two of 40 functions wrong all ten times. What steadiness gives you is a mistake
 you can find, fix once and trust to stay fixed.
 
 It's also fast, at about 0.3 seconds per function, so it can look at every function of six lines or more and save the
@@ -91,17 +104,19 @@ expensive prose for the ones that make the book. And the writer doesn't grade it
 
 ### What it doesn't buy you
 
-So is it more accurate? **No.** I gave the same 40 Shogo functions, with the same questions, to two generative LLMs:
+So is it more accurate? **No.** I gave the same 40 Shogo functions, with the same questions, to two decision models and two generative LLMs:
 
 | Which chapter does this function belong in? | Right, out of 40 (average) | Cost per 1,000 functions | Typical wait per function |
 | --- | --- | --- | --- |
 | Keyword matching (the old way) | 15 | free | none |
 | Nemotron 3.5 Decision (the default) | 35.3 | $0.12 | 0.3 s |
+| mammoth-1 | 37.0 | $0.10 | 0.2 s |
 | Qwen4-35B-A3B, a small open LLM | 38.3 | $0.28 | 2 s |
 | Claude Sonnet 5.5, a large LLM | 39.0 | $5.60 | 1.7 s |
 
-Ten runs per model, December 2026. The LLMs got a few more right. The decision model was the fastest and cheapest, by a lot
-against the large LLM and by a little against the small one. For sorting functions, close is good enough: you see the plan
+Ten runs per model, December 2026. The LLMs got a few more right, but none of these gaps between models is
+statistically significant. The decision models were the fastest and cheapest, by a lot against the large LLM and by a little
+against the small one. For sorting functions, close is good enough: you see the plan
 and can fix it before paying for prose. If accuracy mattered more than speed here, a small LLM would be a fair choice.
 
 All three were less confident when they were wrong, so a useful score isn't unique to decision models.

@@ -28,10 +28,18 @@ very long function. You'd never know to ask about it.
 
 ## Why I built this
 
-I used to mod Shogo when I was a teenager. As an adult, I wanted to go back and understand how the game actually works.
+I used to mod Shogo when I was a teenager. I built levels in DEdit, the game's level editor, and made skins. The level
+editing I got. The code behind the AI triggers, I never did.
 
-So I wrote a script to turn its source code into a book I could sit down and read. That script grew into Sourcebook, which
-does the same for other C and C++ projects. Shogo is still the game I test it on, which is why it keeps turning up below.
+Years later, an insane change of pace brought on the nostalgia, as I imagine it does for everyone else, and I went back. This
+time I wanted to understand how the game actually works, so I wrote a script to turn its source code into a book I could sit
+down and read. Yes, there's a chapter on the AI.
+
+What I got out of it was more than answers. It reminded me of the magic behind the code: the purpose, the context, the why.
+That pushed me to dig deeper into the core functions and really understand them.
+
+That script grew into Sourcebook, which does the same for other C and C++ projects. Shogo is still the game I test it on,
+which is why it keeps turning up below.
 
 ## The problem
 
@@ -45,8 +53,9 @@ You can paste files into a chatbot and ask. That works for one function. For a w
    book about it covers 66 sections.
 3. **It sounds right even when it's wrong.** A confident explanation of code that doesn't exist reads just like a good one.
 
-I hit that third one myself. The first version of my Shogo script wrote four sections without ever seeing the source. Three of them were the model politely declining to answer, printed in
-the book as if they were chapters. Most of the design below exists so that can't happen quietly again.
+I hit that third one myself. The first version of my Shogo script wrote four sections without ever seeing the source.
+Three of them were the model politely declining to answer, printed in the book as if they were chapters. Most of the design
+below exists so that can't happen quietly again.
 
 ## What it's good for
 

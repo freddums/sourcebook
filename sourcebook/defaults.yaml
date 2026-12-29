@@ -46,6 +46,10 @@ plan:
   max_per_class: 2
   alternates: 10                       # shortlist beyond the picks; the model chooses from both
 
+figures:
+  art: true                            # ASCII drawing that opens each chapter, about $0.03 each
+  diagrams: true                       # how a chapter's functions connect, drawn from the source; free
+
 write:
   version: 1
   max_tokens: 6000                     # includes reasoning tokens

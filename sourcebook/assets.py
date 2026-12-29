@@ -171,6 +171,9 @@ THEMES = {
     },
 }
 
+# Second accent, used in diagrams.
+WARM = {"light": "#a8481c", "dark": "#e0986c"}
+
 _SERIF = "Georgia, 'Bookerly', 'Times New Roman', serif"
 _MONO = "'SF Mono', 'DejaVu Sans Mono', 'Courier New', Courier, monospace"
 
@@ -279,6 +282,16 @@ hr {{
 
 a {{ color: {link}; text-decoration: none; }}
 
+/* Chapter art and diagram */
+.art, .diagram {{ margin: 1.4em 0 1.8em; page-break-inside: avoid; }}
+.art pre {{
+  font-size: 0.62em; line-height: 1.2; white-space: pre; color: inherit;
+  background: none; border: none; border-radius: 0; padding: 0; margin: 0 0 0.6em;
+}}
+.art pre code {{ color: inherit; background: none; }}
+.diagram img {{ max-width: 100%; height: auto; }}
+.art p + p, .art pre + p, .diagram p + p {{ font-size: 0.85em; font-style: italic; color: {ink_soft}; }}
+
 /* Cover / title page */
 .cover {{ text-align: center; page-break-after: always; }}
 .title-page {{ text-align: center; margin-top: 3.5em; page-break-after: always; }}
@@ -296,19 +309,19 @@ HTML_CSS = """\
 :root {
   --paper: %(l_paper)s; --ink: %(l_ink)s; --ink-soft: %(l_ink_soft)s; --muted: %(l_muted)s;
   --accent: %(l_blue)s; --accent-dark: %(l_blue_dark)s; --link: %(l_link)s;
-  --code-bg: %(l_code_bg)s; --code-bd: %(l_code_bd)s; --code-ink: %(l_code_ink)s; --chip: %(l_chip_bg)s;
+  --code-bg: %(l_code_bg)s; --code-bd: %(l_code_bd)s; --code-ink: %(l_code_ink)s; --chip: %(l_chip_bg)s; --warm: %(l_warm)s;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: %(d_paper)s; --ink: %(d_ink)s; --ink-soft: %(d_ink_soft)s; --muted: %(d_muted)s;
     --accent: %(d_blue)s; --accent-dark: %(d_blue_dark)s; --link: %(d_link)s;
-    --code-bg: %(d_code_bg)s; --code-bd: %(d_code_bd)s; --code-ink: %(d_code_ink)s; --chip: %(d_chip_bg)s;
+    --code-bg: %(d_code_bg)s; --code-bd: %(d_code_bd)s; --code-ink: %(d_code_ink)s; --chip: %(d_chip_bg)s; --warm: %(d_warm)s;
   }
 }
 :root[data-theme="dark"] {
   --paper: %(d_paper)s; --ink: %(d_ink)s; --ink-soft: %(d_ink_soft)s; --muted: %(d_muted)s;
   --accent: %(d_blue)s; --accent-dark: %(d_blue_dark)s; --link: %(d_link)s;
-  --code-bg: %(d_code_bg)s; --code-bd: %(d_code_bd)s; --code-ink: %(d_code_ink)s; --chip: %(d_chip_bg)s;
+  --code-bg: %(d_code_bg)s; --code-bd: %(d_code_bd)s; --code-ink: %(d_code_ink)s; --chip: %(d_chip_bg)s; --warm: %(d_warm)s;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -337,6 +350,11 @@ h2 + p { margin-top: 0.2em; }
 p { margin: 0 0 1em; }
 hr { border: none; border-top: 1px solid var(--code-bd); margin: 1.8em 0; }
 code { font-family: %(mono)s; font-size: 0.86em; background: var(--chip); color: var(--code-ink); padding: 0.06em 0.36em; border-radius: 5px; }
+.art, .diagram { margin: 1.6em 0 2em; }
+.art pre { font-size: min(0.85rem, 2.5vw); line-height: 1.2; color: inherit; background: none; border: none; border-radius: 0; padding: 0; margin: 0 0 0.6em; }
+.art pre code { color: inherit; background: none; }
+.diagram svg { display: block; max-width: 100%%; height: auto; }
+.art pre + p, .diagram svg + p, .diagram p + p { font-size: 0.88em; font-style: italic; color: var(--ink-soft); margin-top: 0.5em; }
 figure.code { margin: 1.05em 0 1.2em; }
 figure.code figcaption { font-family: %(mono)s; font-size: 0.7rem; color: var(--muted); margin: 0 0 0.25em 0.2em; }
 pre { font-family: %(mono)s; font-size: 0.8rem; line-height: 1.5; color: var(--code-ink); background: var(--code-bg); border: 1px solid var(--code-bd); border-left: 3px solid var(--accent); border-radius: 10px; padding: 0.85em 1em; margin: 1.05em 0 1.2em; overflow-x: auto; max-width: 100%%; tab-size: 4; }
@@ -381,7 +399,7 @@ def build_css(theme_name: str = "light") -> str:
 
 def html_css() -> str:
     """Web page stylesheet, same palette as THEMES."""
-    vals = {"serif": _SERIF, "mono": _MONO}
+    vals = {"serif": _SERIF, "mono": _MONO, "l_warm": WARM["light"], "d_warm": WARM["dark"]}
     for k, v in THEMES["light"].items():
         vals["l_" + k] = v
     for k, v in THEMES["dark"].items():

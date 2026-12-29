@@ -12,12 +12,12 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from . import assets
+from . import assets, figures
 from .model import write_text
 
 MANIFEST = ".sourcebook-manifest.json"
 # Literal prose: no raw html/tex, no math, no yaml blocks, no citations.
-PANDOC_FROM = "markdown-raw_html-raw_tex-yaml_metadata_block-tex_math_dollars-citations"
+PANDOC_FROM = "markdown-raw_html-raw_tex-yaml_metadata_block-tex_math_dollars-citations-implicit_figures"
 ILLEGAL = re.compile(r'[\\/:*?"<>|#^\[\]\x00-\x1f]')
 
 
@@ -88,10 +88,29 @@ def _blocks(blocks: list[dict], units, captions: bool) -> list[str]:
     return out
 
 
-def to_markdown(chapter: dict, units: dict | None = None, captions: bool = False) -> str:
-    """One chapter as pandoc markdown. captions wraps code in a div carrying file:start (html only)."""
+def show(book, what: str) -> bool:
+    return (book.cfg.get("figures") or {}).get(what, True)
+
+
+def _art(chapter: dict) -> list[str]:
+    a = chapter.get("art")
+    if not a:
+        return []
+    drawing = "\n".join(a["lines"])
+    f = fence(drawing)
+    label = re.sub(r'["\\]', "", a["caption"])
+    return [f'::: {{.art role="img" aria-label="{label}"}}\n{f}\n{drawing}\n{f}\n\n{esc(a["caption"])}\n:::']
+
+
+def to_markdown(chapter: dict, units: dict | None = None, captions: bool = False,
+                image: tuple[str, str] | None = None) -> str:
+    """One chapter as pandoc markdown. captions wraps code in a div carrying file:start (html only).
+    image is the diagram: (path, description)."""
     parts = [f"# {esc(chapter['title'])} {{#{chapter_id(chapter)}}}", "---"]
+    parts += _art(chapter)
     parts += _blocks(chapter["intro"], units, captions)
+    if image:
+        parts.append(f"::: {{.diagram}}\n![{esc(image[1])}]({image[0]})\n\n{esc(figures.DIAGRAM_CAPTION)}\n:::")
     for sec, sid in zip(chapter["sections"], section_ids(chapter)):
         parts.append(f"## {esc(sec['heading'])} {{#{sid}}}")
         u = (units or {}).get(sec.get("unit"))
@@ -136,14 +155,25 @@ def _meta(cfg: dict) -> dict:
     return meta
 
 
+def _chapters(book) -> list[dict]:
+    """Drafts, without art when it is switched off."""
+    return book.chapters() if show(book, "art") else [{**c, "art": None} for c in book.chapters()]
+
+
 def epub(book, theme: str = "light") -> Path:
     """out/<Slug>.epub (light) or out/<Slug>_dark.epub. Chapters-only ToC, no highlighting."""
     cfg = book.cfg
     out = book.out / (book_slug(book) + ("" if theme == "light" else f"_{theme}") + ".epub")
     colophon = "# Colophon {.unnumbered .unlisted}\n\n" + "\n\n".join(map(esc, _back_page(cfg))) + "\n"
-    md = "\n\n".join([to_markdown(c) for c in book.chapters()] + [colophon])
     with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
+        tmp, parts = Path(tmp), []
+        for c in _chapters(book):
+            fig = figures.diagram(c, book.units(), theme) if show(book, "diagrams") else None
+            if fig:
+                name = f"{figures.write_id(c['key'])}.svg"
+                (tmp / name).write_text(fig[0], encoding="utf-8")
+            parts.append(to_markdown(c, image=(name, fig[1]) if fig else None))
+        md = "\n\n".join(parts + [colophon])
         (tmp / "cover.svg").write_text(assets.cover_svg(book.cfg), encoding="utf-8")
         (tmp / "book.css").write_text(assets.build_css(theme), encoding="utf-8")
         (tmp / "meta.json").write_text(json.dumps(_meta(cfg)), encoding="utf-8")
@@ -151,7 +181,7 @@ def epub(book, theme: str = "light") -> Path:
         pandoc(["-f", PANDOC_FROM, "-t", "epub3", "-o", str(tmp / "book.epub"),
                 "--metadata-file", str(tmp / "meta.json"), "--css", str(tmp / "book.css"),
                 "--epub-cover-image", str(tmp / "cover.svg"), "--toc", "--toc-depth=1",
-                _no_highlight(), str(tmp / "book.md")])
+                "--resource-path", str(tmp), _no_highlight(), str(tmp / "book.md")])
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(tmp / "book.epub", out)
     return out
@@ -193,16 +223,19 @@ def _toc(chapters: list[dict]) -> str:
     return "<ol>" + "".join(items) + "</ol>"
 
 
-def _article(chapter: dict, units: dict) -> str:
+def _article(chapter: dict, units: dict, diagrams: bool = True) -> str:
+    fig = figures.diagram(chapter, units, None) if diagrams else None
     frag = pandoc(["-f", PANDOC_FROM, "-t", "html5", _no_highlight(), "--wrap=none"],
-                  to_markdown(chapter, units, captions=True))
+                  to_markdown(chapter, units, captions=True, image=("diagram.svg", "diagram") if fig else None))
+    if fig:
+        frag = re.sub(r'<p><img src="diagram\.svg"[^>]*></p>', lambda _: fig[0], frag, count=1)
     frag = _CODEBLOCK.sub(lambda m: f'<figure class="code"><figcaption>{m[1]}</figcaption>{m[2]}</figure>', frag)
     return f'<article class="chapter">\n{frag}</article>'
 
 
 def html(book) -> Path:
     """out/<Slug>.html: one file, inline css and js, no external requests."""
-    cfg, units, chapters = book.cfg, book.units(), book.chapters()
+    cfg, units, chapters = book.cfg, book.units(), _chapters(book)
     e = htmllib.escape
     sub = f'<p>{e(cfg["subtitle"])}</p>' if cfg.get("subtitle") else ""
     colophon = "".join(f"<p><em>{e(t)}</em></p>" for t in _back_page(cfg))
@@ -222,7 +255,7 @@ def html(book) -> Path:
 <div class="bar"><button id="sb-theme" type="button">Light / dark</button></div>
 <main>
 <header class="book"><h1>{e(cfg["title"])}</h1>{sub}</header>
-{chr(10).join(_article(c, units) for c in chapters)}
+{chr(10).join(_article(c, units, show(book, "diagrams")) for c in chapters)}
 {colophon}
 </main>
 <script>
@@ -278,7 +311,7 @@ def _code(text: str) -> str:
 
 def _obsidian_files(book) -> dict[str, str]:
     """relative path -> text for the whole title folder."""
-    cfg, units, labels, chapters = book.cfg, book.units(), book.labels(), book.chapters()
+    cfg, units, labels, chapters = book.cfg, book.units(), book.labels(), _chapters(book)
     title = fname(cfg["title"])
     names = Names()
     names.take("", title)
@@ -334,6 +367,14 @@ def _obsidian_files(book) -> dict[str, str]:
     for ci, c in enumerate(chapters):
         parts = [_fm({"type": "chapter", "title": c["title"], "order": ci + 1}), f"# {c['title']}", ""]
         body_parts = body(c["intro"], set())
+        if a := c.get("art"):
+            f = fence("\n".join(a["lines"]))
+            body_parts[:0] = ["\n".join([f + "text", *a["lines"], f]), f"*{a['caption']}*"]
+        fig = figures.diagram(c, units) if show(book, "diagrams") else None
+        if fig:
+            image = f"Images/{chap_stem[ci]}.svg"
+            files[image] = fig[0] + "\n"
+            body_parts += [f"![[{title}/{image}]]", f"*{figures.DIAGRAM_CAPTION}*"]
         for s in c["sections"]:
             body_parts.append(f"## {s['heading']}")
             if s.get("unit") in fn_stem:

@@ -3,7 +3,7 @@
 ## Flow
 
     new:   fetch -> extract -> design chapters -> classify -> plan
-    make:  write + gate -> check -> render
+    make:  write + gate -> art -> check -> render
 
 Between the two, a person can edit `book.yaml` and `plan.yaml`. One-way: labels never read drafts, renderers never call a model.
 
@@ -18,6 +18,7 @@ Between the two, a person can edit `book.yaml` and `plan.yaml`. One-way: labels 
       plan.py        labels + pins -> plan.yaml
       write.py       model -> drafts/<chapter>.json
       gate.py        checks a drafted section; `check` runs it over every draft
+      figures.py     diagrams from the source (no model); ASCII chapter art from the writer model
       render.py      drafts -> epub, html, obsidian
       assets.py      cover, themes, CSS
       clients.py     decision models; config.py reads keys from .env
@@ -45,6 +46,9 @@ Between the two, a person can edit `book.yaml` and `plan.yaml`. One-way: labels 
   On a small sample 37/37 accurate paragraphs passed and 9/10 with one altered fact failed. Asking "is it consistent with the
   code?" instead rejected sound paragraphs for mentioning callers.
 - **Repair.** A failed section is redrafted once with the reasons; blocks still failing are dropped and logged in the draft.
+- **Pictures.** An image model would invent details, so diagrams are drawn from the call graph and shared values. A chapter with
+  fewer than 3 links gets none. Changes made through pointers, references or macros are not seen as changes. Art is checked for
+  size, ASCII, and names or numbers absent from the chapter; one redraw, then none. Whether it looks right is not checked.
 - **Cache.** Every writer call is stored by input hash. Reruns are free.
 
 ## Writer choice (4 sections each, December 2026)

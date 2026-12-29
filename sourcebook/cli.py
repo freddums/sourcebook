@@ -3,7 +3,7 @@
   sourcebook new LINK_OR_PATH     fetch, design chapters, label, plan; prints the outline and what writing will cost
   sourcebook make BOOK            write what has no draft yet, check it, render every format
 
-Single steps, for tuning: extract, classify, evaluate, plan, write, check, render, status, list"""
+Single steps, for tuning: extract, classify, evaluate, plan, write, art, check, render, status, list"""
 import argparse
 import sys
 
@@ -11,7 +11,7 @@ import httpx
 
 from .model import Book, book_keys, read_jsonl
 
-STEPS = ["new", "make", "extract", "classify", "evaluate", "plan", "write", "check", "render", "status", "list"]
+STEPS = ["new", "make", "extract", "classify", "evaluate", "plan", "write", "art", "check", "render", "status", "list"]
 
 
 def parser() -> argparse.ArgumentParser:
@@ -23,9 +23,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--make", action="store_true", help="new: go straight on to make, without stopping at the outline")
     p.add_argument("--yes", action="store_true", help="new: accept a labeling cost above $1")
     p.add_argument("--model", help="classify, evaluate: decision model")
-    p.add_argument("--force", action="store_true", help="plan: overwrite plan.yaml; write: replace existing drafts")
+    p.add_argument("--force", action="store_true", help="plan: overwrite plan.yaml; write: replace existing drafts; art: redraw")
     p.add_argument("--missing", action="store_true", help="write: only planned sections absent from existing drafts")
-    p.add_argument("--chapters", nargs="+", metavar="KEY", help="write: only these chapters")
+    p.add_argument("--chapters", nargs="+", metavar="KEY", help="write, art: only these chapters")
     p.add_argument("--vault", help="render, make: also write the notes into this Obsidian vault")
     return p
 
@@ -63,6 +63,14 @@ def write_step(book: Book, chapters=None, force=False, missing=False) -> bool:
     return True
 
 
+def art_step(book: Book, chapters=None, force=False) -> None:
+    from . import figures
+    if bad := set(chapters or []) - {c["key"] for c in book.chapters()}:
+        raise ValueError(f"no draft for: {', '.join(sorted(bad))}")
+    for k, caption in figures.draw_book(book, chapters, force).items():
+        print(f"  art, {k}: {caption}")
+
+
 def check_step(book: Book) -> None:
     from . import gate
     found = gate.check_drafts(book)
@@ -79,6 +87,8 @@ def render_step(book: Book, vault=None) -> None:
 
 def make(book: Book, vault=None) -> None:
     write_step(book)
+    if book.cfg["figures"]["art"]:
+        art_step(book)
     check_step(book)
     render_step(book, vault)
 
@@ -120,6 +130,8 @@ def run(a: argparse.Namespace) -> None:
     elif a.step == "write":
         if not write_step(book, a.chapters, a.force, a.missing):
             raise ValueError("every chapter has a draft; --missing fills gaps, --force replaces drafts")
+    elif a.step == "art":
+        art_step(book, a.chapters, a.force)
     elif a.step == "check":
         check_step(book)
     elif a.step == "render":

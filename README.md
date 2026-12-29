@@ -174,6 +174,12 @@ outline, before the expensive part, so you can change the plan:
 Happy with it? Run `sourcebook make <name>`. Don't care? `new --make` goes straight through. If a run dies halfway, run the
 same command again. Finished work is kept, and you don't pay for it twice.
 
+Each chapter opens with a small ASCII drawing of something it describes. Chapters whose functions work closely together
+also get a diagram of who calls whom and which values they share. The diagrams come straight from the source, with no model
+involved. The drawings come from the writer model: labels are checked against the chapter, but give them a look. Don't like
+one? `sourcebook art <name> --force --chapters KEY` draws another. The `figures` settings in `sourcebook/defaults.yaml`
+turn either off.
+
 Books land in `build/<name>/out/`. Add `--vault PATH` to `make` to put the notes in an Obsidian vault.
 
 ## What it costs

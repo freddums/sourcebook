@@ -31,9 +31,9 @@ very long function. You'd never know to ask about it.
 I used to mod Shogo when I was a teenager. I built levels in DEdit, the game's level editor, and made skins. The level
 editing I got. The code behind the AI triggers, I never did.
 
-Years later, an insane change of pace brought on the nostalgia, as I imagine it does for everyone else, and I went back. This
-time I wanted to understand how the game actually works, so I wrote a script to turn its source code into a book I could sit
-down and read. Yes, there's a chapter on the AI.
+Years later, life slowed down enough for the nostalgia to catch up with me, as I imagine it does for everyone, and I went
+back. This time I wanted to understand how the game actually works, so I wrote a script to turn its source code into a book
+I could sit down and read. Yes, there's a chapter on the AI.
 
 What I got out of it was more than answers. It reminded me of the magic behind the code: the purpose, the context, the why.
 That pushed me to dig deeper into the core functions and really understand them.
